@@ -872,3 +872,9 @@ p.flagged { padding-left: 12px; border-left: 2px solid var(--accent-soft); }
 .m-topic .stage-wrap { padding-left: 0; }
 @media (max-width: 1100px) and (min-width: 961px) { .topic.m-topic { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); } }
 @media (max-width: 960px) { .m-topic .notes-page { justify-self: stretch; max-width: 720px; margin: 0 auto; padding: 18px 20px 72px; } .m-topic .stage-wrap { padding: 10px 12px; } }
+
+.m-view [data-drag]{cursor:grab;touch-action:none}
+.m-view.dragging, .m-view.dragging *{cursor:grabbing !important}
+.m-view.dragging{touch-action:none}
+.m-view [data-drag] .halo{fill:var(--accent);opacity:.14;transition:opacity .2s}
+.m-view [data-drag]:hover .halo{opacity:.28}

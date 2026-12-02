@@ -23,7 +23,8 @@ export function mountModel(col, cfg, notesRoot) {
   const v = {};
   (cfg.sliders || []).forEach((s) => { v[s.k] = s.v; });
   (cfg.choose || []).forEach((c) => { v[c.k] = c.v ?? c.opts[0][0]; });
-  const S = { t: 0, u: 0, step: 0, p: 0, v, on: null, ex: 0, dt: 0, st: {} };
+  const initPts = () => Object.fromEntries(Object.entries(cfg.pts || {}).map(([k, q]) => [k, [...q]]));
+  const S = { t: 0, u: 0, step: 0, p: 0, v, on: null, ex: 0, dt: 0, st: {}, pt: initPts(), drag: null, moved: false };
   cfg.init?.(S);
 
   col.innerHTML = `<div class="stage-wrap"><div class="stage m-stage">
@@ -81,6 +82,22 @@ export function mountModel(col, cfg, notesRoot) {
   view.addEventListener('click', (e) => { const p = e.target.closest?.('[data-part]'); if (p) { pinned = true; setPart(p.dataset.part); } else if (pinned) { pinned = false; setPart(null); } });
   if (notesRoot) linkNotes(notesRoot, parts).forEach(bindTerm);
 
+  // ---- draggable points (cfg.pts, optional cfg.plane {x0,x1,y0,y1,box:[x,y,w,h]}, cfg.snap, cfg.constrain)
+  if (cfg.pts) {
+    const toModel = (e) => {
+      const svg = tilt.querySelector('svg'); const m = svg?.getScreenCTM(); if (!m) return null;
+      const q = new DOMPoint(e.clientX, e.clientY).matrixTransform(m.inverse()); let x = q.x, y = q.y;
+      const P = cfg.plane;
+      if (P) { const [bx, by, bw, bh] = P.box; x = P.x0 + (x - bx) / bw * (P.x1 - P.x0); y = P.y1 - (y - by) / bh * (P.y1 - P.y0); x = Math.max(P.x0, Math.min(P.x1, x)); y = Math.max(P.y0, Math.min(P.y1, y)); }
+      if (cfg.snap) { x = Math.round(x / cfg.snap) * cfg.snap; y = Math.round(y / cfg.snap) * cfg.snap; }
+      return [x, y];
+    };
+    view.addEventListener('pointerdown', (e) => { const h = e.target.closest?.('[data-drag]'); if (!h) return; S.drag = h.dataset.drag; S.moved = true; view.setPointerCapture(e.pointerId); view.classList.add('dragging'); e.preventDefault(); });
+    view.addEventListener('pointermove', (e) => { if (!S.drag) return; const q = toModel(e); if (!q) return; const c = cfg.constrain ? cfg.constrain(S, S.drag, q) : q; if (c) { S.pt[S.drag] = c; cfg.onChange?.(S, S.drag); dirty = true; } });
+    const up = () => { if (S.drag) { S.drag = null; view.classList.remove('dragging'); dirty = true; } };
+    view.addEventListener('pointerup', up); view.addEventListener('pointercancel', up);
+  }
+
   // ---- 2.5D rotation for layered explorers
   let rx = 18, ry = -24, drag = null, user = false, exT = 0;
   if (cfg.layers) {
@@ -92,7 +109,7 @@ export function mountModel(col, cfg, notesRoot) {
   $('[data-reset]').addEventListener('click', () => {
     (cfg.sliders || []).forEach((s) => { v[s.k] = s.v; const i = col.querySelector(`[data-k="${s.k}"]`); if (i) i.value = s.v; });
     (cfg.choose || []).forEach((c) => { v[c.k] = c.v ?? c.opts[0][0]; });
-    rx = 18; ry = -24; user = false; exT = 0; S.st = {}; cfg.init?.(S); tl.set(0); tl.play(); sync();
+    rx = 18; ry = -24; user = false; exT = 0; S.st = {}; S.pt = initPts(); S.moved = false; cfg.init?.(S); tl.set(0); tl.play(); sync();
   });
 
   // ---- timeline

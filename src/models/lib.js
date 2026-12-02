@@ -79,3 +79,37 @@ export function fieldLines(poles, box, o = {}) {
 }
 /** Seeded pseudo-random 0..1 */
 export const rnd = (i) => { const x = Math.sin(i * 127.1 + 311.7) * 43758.5453; return x - Math.floor(x); };
+
+/** Coordinate plane. P: {x0,x1,y0,y1,box:[x,y,w,h]}; o: {step, lab, noLabels}. Returns helpers in plane coords. */
+export function grid(P, o = {}) {
+  const [bx, by, bw, bh] = P.box;
+  const X = (x) => bx + (x - P.x0) / (P.x1 - P.x0) * bw, Y = (y) => by + (P.y1 - y) / (P.y1 - P.y0) * bh;
+  const st = o.step || 1, lab = o.lab || st * ((P.x1 - P.x0) / st > 16 ? 2 : 1), sy = o.ystep || st, laby = o.laby || (o.ystep ? sy : null) || sy * ((P.y1 - P.y0) / sy > 16 ? 2 : 1);
+  let s = fill(bx, by, bw, bh, '#fbfaf6', 4) + `<rect x="${bx}" y="${by}" width="${bw}" height="${bh}" rx="4" fill="none" stroke="#d8d4c8"/>`;
+  for (let x = Math.ceil(P.x0 / st) * st; x <= P.x1 + 1e-9; x += st) s += line(X(x), by, X(x), by + bh, Math.abs(x) < 1e-9 ? INK2 : '#e6e2d8', Math.abs(x) < 1e-9 ? 1.6 : 1);
+  for (let y = Math.ceil(P.y0 / sy) * sy; y <= P.y1 + 1e-9; y += sy) s += line(bx, Y(y), bx + bw, Y(y), Math.abs(y) < 1e-9 ? INK2 : '#e6e2d8', Math.abs(y) < 1e-9 ? 1.6 : 1);
+  if (!o.noLabels) {
+    const ax = P.y0 <= 0 && P.y1 >= 0 ? Y(0) : by + bh, ay = P.x0 <= 0 && P.x1 >= 0 ? X(0) : bx;
+    for (let x = Math.ceil(P.x0 / lab) * lab; x <= P.x1 + 1e-9; x += lab) if (Math.abs(x) > 1e-9) s += txt(X(x), Math.min(by + bh - 7, ax + 11), fx(x, 2), 10, INK3);
+    for (let y = Math.ceil(P.y0 / laby) * laby; y <= P.y1 + 1e-9; y += laby) if (Math.abs(y) > 1e-9) s += txt(Math.max(bx + 8, ay - 6), Y(y), fx(y, 2), 10, INK3, 'end');
+    s += txt(bx + bw - 6, Math.min(by + bh - 18, ax - 9), o.xl || 'x', 11, INK2, 'end', 600) + txt(Math.min(bx + bw - 10, ay + 9), by + 10, o.yl || 'y', 11, INK2, 'start', 600);
+  }
+  const inY = (y) => y >= P.y0 - 1e-6 && y <= P.y1 + 1e-6;
+  const fn = (f, color = ACC, w = 2.6, a = P.x0, b = P.x1, n = 240) => {
+    let d = '', pen = false, prev = null;
+    for (let i = 0; i <= n; i++) { const x = a + (b - a) * i / n, y = f(x); const ok = Number.isFinite(y) && inY(y) && !(prev !== null && Math.abs(y - prev) > (P.y1 - P.y0) * 0.8); d += ok ? `${pen ? 'L' : 'M'}${X(x).toFixed(1)} ${Y(y).toFixed(1)}` : ''; pen = ok; prev = Number.isFinite(y) ? y : null; }
+    return d ? path(d, color, w) : '';
+  };
+  const seg = (a, b, color = INK, w = 2, dash = '') => line(X(a[0]), Y(a[1]), X(b[0]), Y(b[1]), color, w, dash);
+  const pt = (q, color = ACC, r = 5) => dot(X(q[0]), Y(q[1]), r, color, '#fff');
+  const lbl = (q, s2, dx = 8, dy = -10, color = INK, a = 'start') => txt(X(q[0]) + dx, Y(q[1]) + dy, s2, 12, color, a, 600);
+  const polyg = (qs, color = ACC, fillc = 'none', w = 2) => path('M' + qs.map((q) => `${X(q[0]).toFixed(1)} ${Y(q[1]).toFixed(1)}`).join('L') + 'Z', color, w, fillc);
+  return { s, X, Y, fn, seg, pt, lbl, polyg };
+}
+/** Draggable handle (view coords). */
+export const handle = (k, x, y, label = '', color = ACC) => `<g data-drag="${k}"><circle class="halo" cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="17"/><circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="7" fill="${color}" stroke="#fff" stroke-width="2"/>${label ? txt(x + 12, y - 12, label, 13, INK, 'start', 700) : ''}</g>`;
+/** Readout card with lines (strings may contain <tspan>). */
+export function panelCard(x, y, w, title, rows, o = {}) {
+  const h = o.h || 34 + rows.length * 21;
+  return card(x, y, w, h) + (title ? `<text x="${x + 14}" y="${y + 20}" class="mono" dominant-baseline="middle">${title}</text>` : '') + rows.map((r, i) => txt(x + 14, y + (title ? 44 : 22) + i * 21, r, o.size || 13, i === (o.hi ?? -1) ? ACC : INK, 'start', i === (o.hi ?? -1) ? 700 : 500)).join('');
+}
