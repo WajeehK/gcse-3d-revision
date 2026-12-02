@@ -349,8 +349,8 @@ M['c-crude-oil'] = {
   draw: ({ v, t }) => {
     const fi = FRAC.findIndex(([, a, b]) => v.n >= a && v.n <= b), f = FRAC[fi < 0 ? 5 : fi], idx = FRAC.indexOf(f), bp = bpC(v.n);
     let s = part('column', path('M150 40 h80 v300 h-80 z', INK, 2, 'url(#grad)') + `<defs><linearGradient id="grad" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#ffd9c9"/><stop offset="1" stop-color="#dbe8ff"/></linearGradient></defs>`);
-    FRAC.forEach(([n], i) => { const y = 320 - i * 50; s += L(150, y, 230, y, 'thin') + L(230, y - 10, 270, y - 10, i === idx ? 'acc' : 'ink') + T(278, y - 10, n, i === idx ? 'acct' : 'sm', 'start'); });
-    s += bunsen(120, 330, 40) + L(60, 336, 150, 336) + T(60, 326, 'crude oil vapour', 'mono', 'start') + Array.from({ length: 10 }, (_, i) => dot(170 + rnd(i) * 40, 330 - ((t * 60 + rnd(i + 5) * 300) % (300 - idx * 50 + 10)), 3, ACC)).join('');
+    FRAC.forEach(([n], i) => { const y = 80 + i * 50; s += L(150, y, 230, y, 'thin') + L(230, y - 10, 270, y - 10, i === idx ? 'acc' : 'ink') + T(278, y - 10, n, i === idx ? 'acct' : 'sm', 'start'); });
+    s += bunsen(120, 330, 40) + L(60, 336, 150, 336) + T(60, 326, 'crude oil vapour', 'mono', 'start') + Array.from({ length: 10 }, (_, i) => dot(170 + rnd(i) * 40, 330 - ((t * 60 + rnd(i + 5) * 300) % (250 - idx * 50 + 10)), 3, ACC)).join('');
     return s + box(410, 40, 170, 300, f[0], [`C${v.n}H${2 * v.n + 2}`, `bp ≈ ${Math.round(bp)} °C`, `C${f[1]}–C${f[2]}`, `used for ${f[3]}`, '', 'longer chains:', '↑ boiling point', '↑ viscosity', '↓ flammability']);
   },
 };
@@ -508,7 +508,7 @@ M['c-haber'] = {
     s += part('cond', R(450, 130, 110, 90, '#fff', 8).replace('class="#fff"', 'class="paper"') + R(450, 130, 110, 90, 'ink', 8) + T(505, 160, 'condenser', 'sm') + T(505, 180, 'NH₃ liquefies', 'sm')) + L(505, 220, 505, 270) + arrow(505, 270, 505, 300, 'blue') + T(505, 318, 'liquid ammonia', 'mono');
     s += part('recycle', path('M560 150 h20 v-110 h-360 v100', INK2, 2, 'none', 'stroke-dasharray="6 5"') + T(400, 30, 'unreacted N₂ + H₂ recycled', 'mono'));
     s += flowDots([[120, 175], [300, 175]], t, 50, 26, 3.5, COL.grey) + flowDots([[410, 175], [450, 175]], t, 40, 20, 3.5, COL.blue) + flowDots([[560, 150], [580, 150], [580, 40], [220, 40], [220, 140]], t, 50, 30, 3, COL.grey);
-    return s + card(20, 330, 560, 50) + txt(36, 355, `equilibrium yield ≈ ${y.toFixed(0)}% · relative rate × ${rate.toFixed(2)} — 450 °C and 200 atm are a compromise of yield, rate and cost`, 13, INK, 'start', 600);
+    return s + card(20, 330, 560, 50) + txt(36, 355, `equilibrium yield ≈ ${y.toFixed(0)}% · rate × ${rate.toFixed(2)} · 450 °C, 200 atm = compromise of yield, rate, cost`, 13, INK, 'start', 600);
   },
 };
 
