@@ -17,9 +17,10 @@ function timeline({ title, ev, from, to, cats, tick = 10 }) {
       const X = (y) => 40 + ((y - from) / (to - from)) * 520, AY = 170, sel = S.st.sel ?? 0, f = S.v.c || 'all';
       let s = line(30, AY, 570, AY, INK, 2.4);
       for (let y = Math.ceil(from / tick) * tick; y <= to; y += tick) s += line(X(y), AY - 5, X(y), AY + 5, INK, 1.4) + txt(X(y), AY + 18, y, 10.5, INK3);
-      const lvl = [-42, 42, -86, 86, -128, 128];
+      const lvl = [-36, 36, -72, 72, -108, 108, -144, 126], used = lvl.map(() => []);
       ev.forEach(([y, , t, , c], i) => {
-        const on = i === sel, dim = f !== 'all' && c !== f, col = cats && c ? cats[c][1] : ACC, dy = lvl[i % 6], x = X(y);
+        const on = i === sel, dim = f !== 'all' && c !== f, col = cats && c ? cats[c][1] : ACC, x = X(y);
+        const lw = Math.min(t.length, 22) * 6.2 + 14, l0 = clamp(x - lw / 2, 22, 578 - lw); let li = lvl.findIndex((_, j) => used[j].every(([a, b]) => l0 > b + 4 || l0 + lw < a - 4)); if (li < 0) li = i % lvl.length; used[li].push([l0, l0 + lw]); const dy = lvl[li];
         s += `<g data-act="${i}" style="cursor:pointer;opacity:${dim ? 0.25 : 1}">` + line(x, AY, x, AY + dy + (dy < 0 ? 10 : -10), col, on ? 2 : 1.2) + dot(x, AY, on ? 7 : 5, col, '#fff');
         const lab = t.length > 22 ? t.slice(0, 21) + '…' : t, w = lab.length * 6.2 + 14, bx = clamp(x - w / 2, 22, 578 - w);
         s += box(bx, AY + dy - 11, w, 22, on ? col : '#fff', col, 11, 1.4) + txt(bx + w / 2, AY + dy, lab, 10.5, on ? '#fff' : INK, 'middle', 600) + '</g>';
@@ -31,11 +32,13 @@ function timeline({ title, ev, from, to, cats, tick = 10 }) {
 }
 
 /** Map helper: draw coastlines for region key in box [x,y,w] and return projector. */
-function map(key, x, y, w, crop) {
-  const g = GEO[key], k = w / g.w, h = g.h * k;
-  const P = (lon, lat) => [x + ((lon - g.lon[0]) / (g.lon[1] - g.lon[0])) * w, y + ((g.lat[1] - lat) / (g.lat[1] - g.lat[0])) * h];
-  const id = 'm' + key, H = crop || h;
-  const s = `<clipPath id="${id}"><rect x="${x}" y="${y}" width="${w}" height="${H.toFixed(1)}" rx="6"/></clipPath><g clip-path="url(#${id})">` + fill(x, y, w, H, '#dfe9f2', 6) + `<path d="${g.d}" transform="translate(${x} ${y}) scale(${k.toFixed(4)})" fill="#efe9da" stroke="#b9ad8f" stroke-width="${(1.1 / k).toFixed(2)}" stroke-linejoin="round"/></g>` + box(x, y, w, H, 'none', '#c9c4b6', 6, 1);
+function map(key, x, y, w, crop, win) {
+  const g = GEO[key], L = win ? win.lon : g.lon, A = win ? win.lat : g.lat;
+  const fa = (L[0] - g.lon[0]) / (g.lon[1] - g.lon[0]), fb = (L[1] - g.lon[0]) / (g.lon[1] - g.lon[0]), ft = (g.lat[1] - A[1]) / (g.lat[1] - g.lat[0]), fbm = (g.lat[1] - A[0]) / (g.lat[1] - g.lat[0]);
+  const k = w / ((fb - fa) * g.w), h = (fbm - ft) * g.h * k, ox = x - fa * g.w * k, oy = y - ft * g.h * k;
+  const P = (lon, lat) => [ox + ((lon - g.lon[0]) / (g.lon[1] - g.lon[0])) * g.w * k, oy + ((g.lat[1] - lat) / (g.lat[1] - g.lat[0])) * g.h * k];
+  const id = 'm' + key + (win ? 'w' : ''), H = crop ? Math.min(crop, h) : h;
+  const s = `<clipPath id="${id}"><rect x="${x}" y="${y}" width="${w}" height="${H.toFixed(1)}" rx="6"/></clipPath><g clip-path="url(#${id})">` + fill(x, y, w, H, '#dfe9f2', 6) + `<path d="${g.d}" transform="translate(${ox.toFixed(1)} ${oy.toFixed(1)}) scale(${k.toFixed(4)})" fill="#efe9da" stroke="#b9ad8f" stroke-width="${(1.1 / k).toFixed(2)}" stroke-linejoin="round"/></g>` + box(x, y, w, H, 'none', '#c9c4b6', 6, 1);
   return { s, P, h: H };
 }
 const place = (p, n, c = INK, dx = 7, dy = -7, a = 'start', r = 4) => dot(p[0], p[1], r, c, '#fff') + (n ? txt(p[0] + dx, p[1] + dy, n, 10.5, INK, a, 700) : '');
@@ -101,9 +104,10 @@ M['hi-eliz-govt'] = {
   draw: (S) => {
     const sel = S.st.s ?? 0, X = (q) => 40 + q * 520;
     let s = `<defs><linearGradient id="relg"><stop offset="0" stop-color="#c2417f"/><stop offset="1" stop-color="#2f5bff"/></linearGradient></defs>` + fill(40, 60, 520, 12, 'url(#relg)', 6) + txt(40, 44, '← pleased Catholics', 12, '#c2417f', 'start', 700) + txt(560, 44, 'pleased Protestants →', 12, '#2f5bff', 'end', 700) + txt(300, 44, 'middle way', 11, INK2, 'middle', 700);
-    SETT.forEach(([n, q], i) => { const x = X(q), y = 100 + (i % 4) * 42, on = i === sel; s += `<g data-act="${i}" style="cursor:pointer">` + line(x, 72, x, y, '#c9c4b6', 1) + dot(x, 66, 5, INK, '#fff') + box(clamp(x - n.length * 3.4 - 10, 20, 580 - n.length * 6.8 - 20), y, n.length * 6.8 + 20, 28, on ? ACC : '#fff', on ? ACC : '#c9c4b6', 14, 1.4) + txt(clamp(x - n.length * 3.4 - 10, 20, 580 - n.length * 6.8 - 20) + (n.length * 6.8 + 20) / 2, y + 14, n, 11.5, on ? '#fff' : INK, 'middle', 600) + '</g>'; });
+    const rows = [[], [], [], [], []];
+    SETT.forEach(([n, q], i) => { const x = X(q), on = i === sel, bw = n.length * 6.8 + 20, b0 = clamp(x - bw / 2, 20, 580 - bw); let r = rows.findIndex((R) => R.every(([a, b]) => b0 > b + 6 || b0 + bw < a - 6)); if (r < 0) r = 4; rows[r].push([b0, b0 + bw]); const y = 92 + r * 36; s += `<g data-act="${i}" style="cursor:pointer">` + line(x, 72, x, y, '#c9c4b6', 1) + dot(x, 66, 5, INK, '#fff') + box(clamp(x - n.length * 3.4 - 10, 20, 580 - n.length * 6.8 - 20), y, n.length * 6.8 + 20, 28, on ? ACC : '#fff', on ? ACC : '#c9c4b6', 14, 1.4) + txt(clamp(x - n.length * 3.4 - 10, 20, 580 - n.length * 6.8 - 20) + (n.length * 6.8 + 20) / 2, y + 14, n, 11.5, on ? '#fff' : INK, 'middle', 600) + '</g>'; });
     const [n, , d] = SETT[sel];
-    return s + panelCard(20, 282, 560, n, wrap(d, 84), { size: 12.5 }) + txt(300, 390, 'positions are a judgement for revision, not a measurement', 10.5, INK3);
+    return s + panelCard(20, 290, 560, n, wrap(d, 84), { size: 12.5 }) + txt(300, 390, 'positions are a judgement for revision, not a measurement', 10.5, INK3);
   },
 };
 
@@ -184,7 +188,7 @@ M['hi-nazi-rise'] = {
     let s = line(40, 320, 400, 320, INK2, 1.5);
     [...seats, other].forEach((q, i) => { const x = 50 + i * 58, h = q * sc * 0.9; s += fill(x, 320 - h, 44, h, i < 5 ? PARTY[i][1] : '#c9c4b6', 3) + txt(x + 22, 312 - h, q, 12, INK, 'middle', 700) + txt(x + 22, 336, i < 5 ? PARTY[i][0] : 'Others', 11, INK2); });
     const unemp = ['1.4m', '3.0m', '5.6m', '5.1m', '6.0m (Jan)'][v.e];
-    s += ELEC.map(([, t, q], i) => fill(440 + i * 28, 300 - q[0] * 0.5, 20, q[0] * 0.5, i === v.e ? '#8a5a2b' : '#d9c2a5', 2) + txt(450 + i * 28, 314, ["'28", "'30", "J'32", "N'32", "'33"][i], 9, INK3)).join('') + txt(510, 160, 'Nazi seats over time', 10.5, INK2, 'middle', 700);
+    s += ELEC.map(([, t, q], i) => fill(440 + i * 28, 300 - q[0] * 0.33, 20, q[0] * 0.33, i === v.e ? '#8a5a2b' : '#d9c2a5', 2) + txt(450 + i * 28, 314, ["'28", "'30", "J'32", "N'32", "'33"][i], 9, INK3)).join('') + txt(510, 190, 'Nazi seats over time', 10.5, INK2, 'middle', 700);
     return s + panelCard(420, 30, 166, n, [`Nazis ${seats[0]} of ${tot}`, `majority needs ${Math.floor(tot / 2) + 1}`, `${fx((seats[0] / tot) * 100, 1)}% of seats`, `unemployed ${unemp}`], { hi: 0, size: 12 }) + txt(220, 370, 'Hitler became Chancellor (30 January 1933) by a deal, not a majority', 11.5, INK2, 'middle', 600);
   },
 };
@@ -235,7 +239,7 @@ M['hi-civil-rights'] = {
   init: (S) => { S.st.p = 1; }, act: (S, a) => { S.st.p = +a; }, acts: CR.map((x, i) => String(i)),
   draw: (S) => {
     const m = map('usse', 20, 20, 560), sel = S.st.p ?? 1; let s = m.s;
-    CR.forEach(([n, lo, la], i) => { const p = m.P(lo, la), on = i === sel; s += `<g data-act="${i}" style="cursor:pointer"><circle cx="${p[0].toFixed(1)}" cy="${p[1].toFixed(1)}" r="${on ? 9 : 6}" fill="${on ? BAD : ACC}" stroke="#fff" stroke-width="2"/>` + txt(p[0] + (i === 5 ? -10 : 10), p[1] + (i === 6 || i === 3 ? -10 : 4), n, 11, INK, i === 5 ? 'end' : 'start', 700) + '</g>'; });
+    CR.forEach(([n, lo, la], i) => { const p = m.P(lo, la), on = i === sel; s += `<g data-act="${i}" style="cursor:pointer"><circle cx="${p[0].toFixed(1)}" cy="${p[1].toFixed(1)}" r="${on ? 9 : 6}" fill="${on ? BAD : ACC}" stroke="#fff" stroke-width="2"/>` + txt(p[0] + ([0, 5, 8].includes(i) ? -10 : 10), p[1] + [4, 6, 4, -8, 4, 4, -6, 4, 4][i], n, 11, INK, [0, 5, 8].includes(i) ? 'end' : 'start', 700) + '</g>'; });
     const [n, , , d, det] = CR[sel];
     return s + box(20, 300, 560, 80, '#fff', BAD, 10) + txt(34, 320, `${n} · ${d}`, 13, BAD, 'start', 700) + wrap(det, 90).map((l, i) => txt(34, 342 + i * 17, l, 12, INK, 'start')).join('') + txt(576, 290, 'coastlines: Natural Earth; state borders omitted', 9.5, INK3, 'end');
   },
@@ -262,9 +266,9 @@ M['hi-interwar'] = {
   title: 'The road to war 1935–1939', view: [600, 400], dur: 6,
   sliders: [{ k: 'i', label: 'Step', min: 0, max: 5, step: 1, v: 3, fmt: (x) => EXP[x][1] }],
   draw: ({ v }) => {
-    const m = map('europe', 20, 20, 380, 360); let s = m.s;
+    const m = map('europe', 20, 20, 380, 360, { lon: [1, 25], lat: [44.5, 56.5] }); let s = m.s;
     const B = m.P(13.4, 52.52); s += `<circle cx="${B[0]}" cy="${B[1]}" r="7" fill="#1c2333"/>` + txt(B[0] + 10, B[1] - 8, 'Berlin', 11, INK, 'start', 800);
-    EXP.forEach(([y, n, lo, la], i) => { const p = m.P(lo, la), done = i <= v.i, on = i === v.i; s += `<circle cx="${p[0].toFixed(1)}" cy="${p[1].toFixed(1)}" r="${on ? 14 : 10}" fill="${done ? '#8a5a2b' : '#fff'}" fill-opacity="${done ? 0.85 : 1}" stroke="${on ? INK : '#8a5a2b'}" stroke-width="${on ? 2.4 : 1.4}"/>` + txt(p[0], p[1] + (i % 2 ? 24 : -18), n, 10.5, done ? INK : INK3, 'middle', 700) + (done ? path(`M${B[0]} ${B[1]} L${p[0]} ${p[1]}`, '#8a5a2b', 1.2, 'none', 'stroke-dasharray="3 3"') : ''); });
+    EXP.forEach(([y, n, lo, la], i) => { const p = m.P(lo, la), done = i <= v.i, on = i === v.i; s += `<circle cx="${p[0].toFixed(1)}" cy="${p[1].toFixed(1)}" r="${on ? 11 : 8}" fill="${done ? '#8a5a2b' : '#fff'}" fill-opacity="${done ? 0.85 : 1}" stroke="${on ? INK : '#8a5a2b'}" stroke-width="${on ? 2.4 : 1.4}"/>` + txt(p[0] + [-12, -12, 14, 14, 14, 14][i], p[1] + [4, 4, 4, -14, 6, 4][i], n, 10.5, done ? INK : INK3, i < 2 ? 'end' : 'start', 700) + (done ? path(`M${B[0]} ${B[1]} L${p[0]} ${p[1]}`, '#8a5a2b', 1.2, 'none', 'stroke-dasharray="3 3"') : ''); });
     const [, n, , , d] = EXP[v.i];
     return s + panelCard(410, 30, 176, n, wrap(d, 26), { size: 12 }) + txt(416, 260, 'each success made Hitler', 11, INK2, 'start', 600) + txt(416, 276, 'bolder: appeasement', 11, INK2, 'start', 600) + txt(416, 292, 'gave him time and land', 11, INK2, 'start', 600) + txt(590, 390, 'approximate centres · coastlines: Natural Earth', 9.5, INK3, 'end');
   },
@@ -275,7 +279,7 @@ M['hi-coldwar-origins'] = {
   title: 'The iron curtain descends, 1945–1949', view: [600, 400], dur: 6,
   sliders: [{ k: 'y', label: 'Year', min: 1945, max: 1949, step: 1, v: 1948 }],
   draw: ({ v }) => {
-    const m = map('europe', 20, 20, 380, 360); let s = m.s;
+    const m = map('europe', 20, 20, 380, 360, { lon: [2, 32], lat: [38, 58] }); let s = m.s;
     const a = m.P(14.55, 53.43), b = m.P(13.77, 45.65);
     if (v.y >= 1946) s += path(`M${a[0]} ${a[1]} Q ${a[0] - 14} ${(a[1] + b[1]) / 2} ${b[0]} ${b[1]}`, INK, 3.2, 'none', 'stroke-dasharray="8 4"') + txt(a[0] - 4, a[1] - 10, 'Stettin', 10, INK, 'end', 700) + txt(b[0] - 6, b[1] + 14, 'Trieste', 10, INK, 'end', 700);
     EAST.forEach(([n, lo, la, y]) => { const p = m.P(lo, la), red = v.y >= y; s += `<circle cx="${p[0].toFixed(1)}" cy="${p[1].toFixed(1)}" r="8" fill="${red ? (n === 'Yugoslavia' ? '#f29c9e' : BAD) : '#fff'}" stroke="${BAD}" stroke-width="1.5"/>` + txt(p[0] + 10, p[1] + 4, n, 10, INK, 'start', 600); });
