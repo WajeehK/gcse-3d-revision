@@ -205,7 +205,10 @@ M['m-sets'] = {
     const ax = 190, bx = 300, cy = 190, rr = 105;
     let s = R(30, 40, 400, 300, 'ink', 8) + txt(44, 56, 'ξ = {1, 2, …, 20}', 12, INK2, 'start', 600);
     // shading via pixels-free approach: draw shaded cells grid clipped implicitly by tests
-    for (let gx = 32; gx < 430; gx += 8) for (let gy = 42; gy < 340; gy += 8) { const a = Math.hypot(gx + 4 - ax, gy + 4 - cy) < rr, b = Math.hypot(gx + 4 - bx, gy + 4 - cy) < rr; if (inR(a, b)) s += fill(gx, gy, 8, 8, ACC, 0, 0.16); }
+    const cA = `<circle cx="${ax}" cy="${cy}" r="${rr}"/>`, cB = `<circle cx="${bx}" cy="${cy}" r="${rr}"/>`, box0 = '<rect x="30" y="40" width="400" height="300" fill="#fff"/>';
+    s += `<defs><clipPath id="vA">${cA}</clipPath><clipPath id="vB">${cB}</clipPath><mask id="mNA">${box0}<circle cx="${ax}" cy="${cy}" r="${rr}" fill="#000"/></mask><mask id="mNB">${box0}<circle cx="${bx}" cy="${cy}" r="${rr}" fill="#000"/></mask></defs>`;
+    const sh = 'fill="var(--accent)" fill-opacity=".18"';
+    s += { and: `<g clip-path="url(#vA)"><circle cx="${bx}" cy="${cy}" r="${rr}" ${sh}/></g>`, or: `<circle cx="${ax}" cy="${cy}" r="${rr}" ${sh}/><g mask="url(#mNA)"><circle cx="${bx}" cy="${cy}" r="${rr}" ${sh}/></g>`, notA: `<g mask="url(#mNA)"><rect x="30" y="40" width="400" height="300" rx="8" ${sh}/></g>`, aNotB: `<g mask="url(#mNB)"><circle cx="${ax}" cy="${cy}" r="${rr}" ${sh}/></g>` }[v.r];
     s += C(ax, cy, rr, 'ink') + C(bx, cy, rr, 'ink') + txt(ax - 70, 92, 'A', 16, COL.blue, 'middle', 700) + txt(bx + 70, 92, 'B', 16, COL.red, 'middle', 700);
     const reg = { a: [], b: [], ab: [], o: [] }; let count = 0;
     for (let n = 1; n <= 20; n++) { const a = fa(n), b = fb(n); reg[a && b ? 'ab' : a ? 'a' : b ? 'b' : 'o'].push(n); if (inR(a, b)) count++; }
@@ -419,7 +422,10 @@ M['m-inequalities'] = {
     const P = S.pt, G = grid({ x0: -6, x1: 6, y0: -6, y1: 6, box: [20, 20, 360, 360] }); let s = G.s;
     const k = Math.round(P.a[0]), mY = Math.round(P.b[0]);
     const ok = (x, y) => y > x - 1 && y <= mY && x >= k;
-    for (let gx = -6; gx < 6; gx += 0.25) for (let gy = -6; gy < 6; gy += 0.25) if (ok(gx + 0.125, gy + 0.125)) s += fill(G.X(gx), G.Y(gy + 0.25), 7.6, 7.6, ACC, 0, 0.13);
+    let poly0 = [[-6, -6], [6, -6], [6, 6], [-6, 6]];
+    const clipH = (pg, f) => { const out = []; for (let i = 0; i < pg.length; i++) { const a = pg[i], b = pg[(i + 1) % pg.length], fa = f(a), fb = f(b); if (fa >= 0) out.push(a); if ((fa >= 0) !== (fb >= 0)) { const t = fa / (fa - fb); out.push([a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t]); } } return out; };
+    [(q) => q[1] - (q[0] - 1), (q) => mY - q[1], (q) => q[0] - k].forEach((f) => { poly0 = clipH(poly0, f); });
+    if (poly0.length > 2) s += G.polyg(poly0, 'none', 'rgba(47,91,255,.16)', 0);
     s += G.fn((x) => x - 1, ACC, 2.5) .replace('stroke-width="2.5"', 'stroke-width="2.5" stroke-dasharray="7 5"') + G.seg([-6, mY], [6, mY], COL.blue, 2.5) + G.seg([k, -6], [k, 6], COL.green, 2.5);
     let pts = []; for (let x = -6; x <= 6; x++) for (let y = -6; y <= 6; y++) if (ok(x, y)) { pts.push([x, y]); s += G.pt([x, y], INK, 2.6); }
     s += handle('a', G.X(k), G.Y(-5), 'x ≥ ' + k, COL.green) + handle('b', G.X(5) , G.Y(mY), 'y ≤ ' + mY, COL.blue);
@@ -764,7 +770,7 @@ M['m-volume'] = {
     if (sh === 'cone') { s += path(`M${cx - R0} ${base} L${cx} ${base - H} L${cx + R0} ${base}`, INK, 2, 'rgba(47,91,255,.1)') + path(`M${cx - R0} ${base} A${R0} ${R0 * k} 0 0 0 ${cx + R0} ${base}`, INK, 2) + path(`M${cx - R0} ${base} A${R0} ${R0 * k} 0 0 1 ${cx + R0} ${base}`, INK3, 1.5, 'none', 'stroke-dasharray="5 4"') + line(cx, base, cx, base - H, ACC, 1.5, '4 3'); const l = Math.hypot(r, h); rows = ['V = ⅓πr²h', `= ${fx(Math.PI * r * r * h / 3, 4)} cm³`, `slant l = √(r² + h²) = ${fx(l, 3)}`, `SA = πr² + πrl = ${fx(Math.PI * r * r + Math.PI * r * l, 4)} cm²`]; }
     if (sh === 'sph') { s += `<circle cx="${cx}" cy="${base - R0}" r="${R0}" fill="rgba(47,91,255,.12)" stroke="var(--ink)" stroke-width="2"/>` + path(`M${cx - R0} ${base - R0} A${R0} ${R0 * k} 0 0 0 ${cx + R0} ${base - R0}`, INK, 1.5) + path(`M${cx - R0} ${base - R0} A${R0} ${R0 * k} 0 0 1 ${cx + R0} ${base - R0}`, INK3, 1.2, 'none', 'stroke-dasharray="5 4"'); rows = ['V = ⁴⁄₃πr³', `= ${fx(4 / 3 * Math.PI * r ** 3, 4)} cm³`, `SA = 4πr² = ${fx(4 * Math.PI * r * r, 4)} cm²`, '(height slider not used)']; }
     const box3 = (pts2, faces) => faces.map(([idx2, f]) => path('M' + idx2.map((i) => pts2[i].map((z) => z.toFixed(1)).join(' ')).join('L') + 'Z', INK, 2, f)).join('');
-    const proj = (x, y, z) => { const c = Math.cos(rot), sn = Math.sin(rot), xr = x * c - z * sn, zr = x * sn + z * c; return [cx + xr * U + zr * U * 0.5, base - y * U * 0.8 - zr * U * 0.3]; };
+    const V3 = 34, proj = (x, y, z) => { const c = Math.cos(rot), sn = Math.sin(rot), xr = x * c - z * sn, zr = x * sn + z * c; return [cx + xr * V3 + zr * V3 * 0.5, base - 10 - y * V3 * 0.45 - zr * V3 * 0.3]; };
     if (sh === 'cub') { const w = r, d = r * 0.7, P0 = [[0, 0, 0], [w, 0, 0], [w, 0, d], [0, 0, d], [0, h, 0], [w, h, 0], [w, h, d], [0, h, d]].map(([x, y, z]) => proj(x - w / 2, y, z - d / 2)); s += box3(P0, [[[0, 1, 5, 4], 'rgba(47,91,255,.12)'], [[1, 2, 6, 5], 'rgba(47,91,255,.2)'], [[4, 5, 6, 7], 'rgba(47,91,255,.06)']]); rows = ['V = l × w × h', `= ${r} × ${fx(d, 2)} × ${h} = ${fx(w * d * h, 4)} cm³`, `SA = 2(lw + lh + wh) = ${fx(2 * (w * d + w * h + d * h), 4)} cm²`]; }
     if (sh === 'prism') { const b = r, ht = r * 0.9, L0 = h * 0.6, P0 = [[0, 0, 0], [b, 0, 0], [b / 2, ht, 0], [0, 0, L0], [b, 0, L0], [b / 2, ht, L0]].map(([x, y, z]) => proj(x - b / 2, y, z - L0 / 2)); s += box3(P0, [[[0, 1, 4, 3], 'rgba(47,91,255,.06)'], [[1, 2, 5, 4], 'rgba(47,91,255,.18)'], [[0, 1, 2], 'rgba(47,91,255,.3)'], [[3, 4, 5], 'rgba(47,91,255,.1)']]); rows = ['V = area of cross-section × length', `= (½ × ${r} × ${fx(ht, 2)}) × ${fx(L0, 2)}`, `= ${fx(0.5 * b * ht * L0, 4)} cm³`]; }
     if (sh === 'pyr') { const w = r, P0 = [[0, 0, 0], [w, 0, 0], [w, 0, w], [0, 0, w], [w / 2, h, w / 2]].map(([x, y, z]) => proj(x - w / 2, y, z - w / 2)); s += box3(P0, [[[0, 1, 4], 'rgba(47,91,255,.16)'], [[1, 2, 4], 'rgba(47,91,255,.26)'], [[0, 1, 2, 3], 'none']]); rows = ['V = ⅓ × base area × height', `= ⅓ × ${r}² × ${h}`, `= ${fx(w * w * h / 3, 4)} cm³`]; }
@@ -774,10 +780,10 @@ M['m-volume'] = {
 
 M['m-pythagoras-trig'] = {
   title: 'Pythagoras & SOH CAH TOA', view: [600, 400], dur: 6,
-  pts: { C: [340, 110] }, constrain: (S, k, q) => [clamp(q[0], 140, 360), clamp(q[1], 40, 300)],
+  pts: { C: [290, 150] }, constrain: (S, k, q) => [clamp(q[0], 220, 300), clamp(q[1], 130, 215)],
   choose: [{ k: 'm', label: 'Show', opts: [['py', 'Pythagoras'], ['tr', 'Trig ratios']] }],
   draw: (S) => {
-    const A = [60, 340], C0 = S.pt.C, B = [C0[0], 340], U = 30, a = (B[0] - A[0]) / U, b = (B[1] - C0[1]) / U, c = Math.hypot(a, b), th = Math.atan2(b, a) * 180 / Math.PI;
+    const A = [170, 250], C0 = S.pt.C, B = [C0[0], 250], U = 20, a = (B[0] - A[0]) / U, b = (B[1] - C0[1]) / U, c = Math.hypot(a, b), th = Math.atan2(b, a) * 180 / Math.PI;
     let s = '';
     if (S.v.m === 'py') { const sq = (p, q, col) => { const dx = q[0] - p[0], dy = q[1] - p[1]; return path(`M${p[0]} ${p[1]} L${q[0]} ${q[1]} L${q[0] + dy} ${q[1] - dx} L${p[0] + dy} ${p[1] - dx} Z`, INK3, 1.2, col); }; s += sq(B, A, 'rgba(47,91,255,.10)') + sq(C0, B, 'rgba(15,157,116,.14)') + sq(A, C0, 'rgba(242,183,5,.18)'); }
     s += path(`M${A[0]} ${A[1]} L${B[0]} ${B[1]} L${C0[0]} ${C0[1]} Z`, INK, 2.6, '#fff') + path(`M${B[0] - 14} ${B[1]} v-14 h14`, INK, 1.5);
@@ -786,7 +792,7 @@ M['m-pythagoras-trig'] = {
     s += txt((A[0] + B[0]) / 2, A[1] + 16, `${lab2[0]} ${fx(a, 2)}`, 12, INK, 'middle', 600) + txt(B[0] + 8, (B[1] + C0[1]) / 2, `${lab2[1]} ${fx(b, 2)}`, 12, INK, 'start', 600) + txt((A[0] + C0[0]) / 2 - 12, (A[1] + C0[1]) / 2 - 12, `${lab2[2]} ${fx(c, 2)}`, 12, ACC, 'end', 700);
     s += handle('C', C0[0], C0[1], '', COL.blue);
     const rows = S.v.m === 'py' ? ['a² + b² = c²', `${fx(a * a, 2)} + ${fx(b * b, 2)} = ${fx(c * c, 2)}`, `c = √${fx(c * c, 2)} = ${fx(c, 3)}`, 'c is the hypotenuse (longest side,', 'opposite the right angle)'] : [`θ = ${fx(th, 1)}°`, `sin θ = O/H = ${fx(b / c, 3)}`, `cos θ = A/H = ${fx(a / c, 3)}`, `tan θ = O/A = ${fx(b / a, 3)}`, `θ = tan⁻¹(${fx(b, 2)}/${fx(a, 2)})`];
-    return s + panelCard(400, 30, 188, S.v.m === 'py' ? 'Pythagoras' : 'SOH CAH TOA', rows.concat(['', 'drag the top corner']), { hi: S.v.m === 'py' ? 2 : 0, size: 12 });
+    return s + panelCard(410, 30, 178, S.v.m === 'py' ? 'Pythagoras' : 'SOH CAH TOA', rows.concat(['', 'drag the top corner']), { hi: S.v.m === 'py' ? 2 : 0, size: 12 });
   },
 };
 
