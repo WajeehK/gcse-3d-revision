@@ -64,7 +64,7 @@ M['cs-sorting'] = {
     let s = bars(f.a, 40, 40, 400, 220, (i) => (f.hl.includes(i) ? ACC : f.sorted.includes(i) ? COL.green : '#b9c2d6'), 9);
     if (f.runs) { let x = 0; f.runs.forEach((n) => { s += path(`M${40 + x * 50 + 3} 290 v6 h${n * 50 - 6} v-6`, INK2, 1.5); x += n; }); }
     const comps = fr.slice(1, k + 1).filter((q) => q.hl.length === 2).length;
-    return s + panelCard(456, 40, 132, `step ${k}/${fr.length - 1}`, [f.note.slice(0, 18), f.note.slice(18, 36), '', v.m === 'bubble' ? `compares: ${comps}` : '', `total steps: ${fr.length - 1}`], { size: 11.5, hi: 0 }) + txt(240, 330, v.m === 'merge' ? 'brackets show each sorted sub-list' : 'orange = being compared/moved · green = in final place', 11, INK2) + txt(240, 352, v.m === 'bubble' ? 'about n² comparisons: slow on big lists' : v.m === 'insert' ? 'fast on nearly-sorted data' : 'divide and conquer: about n log n steps', 11, INK2);
+    return s + panelCard(456, 40, 132, `step ${k}/${fr.length - 1}`, [f.note.slice(0, 18), f.note.slice(18, 36), '', v.m === 'bubble' ? `compares: ${comps}` : '', `total steps: ${fr.length - 1}`], { size: 11.5, hi: 0 }) + txt(240, 330, v.m === 'merge' ? 'brackets show each sorted sub-list' : 'highlighted = being compared/moved · green = in final place', 11, INK2) + txt(240, 352, v.m === 'bubble' ? 'about n² comparisons: slow on big lists' : v.m === 'insert' ? 'fast on nearly-sorted data' : 'divide and conquer: about n log n steps', 11, INK2);
   },
 };
 
@@ -283,7 +283,7 @@ M['cs-architecture'] = {
     s += box(420, 20, 160, 300, '#fff', 'var(--ink)', 10, 2) + txt(500, 38, 'MEMORY (RAM)', 11, INK2, 'middle', 700);
     mem.forEach((m, a) => { const on = a === mar; s += (on ? fill(424, 50 + a * 32, 152, 28, SOFT, 4) : '') + mono(432, 64 + a * 32, a, 12, INK3) + mono(462, 64 + a * 32, m, 14, on ? ACC : INK, 'start', 700); });
     s += arrow(350, 80, 418, 80, ph === 0 ? 'acc' : 'thin', 8) + txt(384, 70, 'address bus', 9, INK3) + arrow(418, 140, 350, 140, ph >= 1 ? 'acc' : 'thin', 8) + txt(384, 130, 'data bus', 9, INK3);
-    return s + txt(300, 346, ['the address in the PC is copied to the MAR', 'the instruction comes back along the data bus into the MDR, is copied to the CIR, and the PC is incremented', 'the CU decodes; ' + PROG[i][1]][ph], 12, INK2) + txt(300, 368, 'Von Neumann: instructions and data share the same memory', 11, INK3);
+    return s + txt(300, 346, ['the address in the PC is copied to the MAR', 'data bus → MDR → CIR; the PC is incremented', 'the CU decodes; ' + PROG[i][1]][ph], 12, INK2) + txt(300, 368, 'Von Neumann: instructions and data share the same memory', 11, INK3);
   },
 };
 
