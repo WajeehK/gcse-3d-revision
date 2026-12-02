@@ -9,6 +9,7 @@ const primeF = (n) => { const f = []; let d = 2; while (n > 1 && d * d <= n) { w
 const idx = (fs) => { const c = {}; fs.forEach((p) => (c[p] = (c[p] || 0) + 1)); return Object.entries(c).map(([p, k]) => p + (k > 1 ? sup(k) : '')).join(' × ') || '1'; };
 const sgn = (x, first = false) => (x < 0 ? (first ? '−' : ' − ') : first ? '' : ' + ') + fx(Math.abs(x), 2);
 const num = (x) => (x < 0 ? '−' : '') + fx(Math.abs(x), 2);
+const cx = (m, v = 'x') => (m === 1 ? v : m === -1 ? '−' + v : num(m) + v);
 const lin = (m, c, v = 'x') => { const a = Math.abs(m) === 1 ? (m < 0 ? '−' : '') + v : m === 0 ? '' : num(m) + v; return 'y = ' + (a || '') + (c === 0 && a ? '' : a ? sgn(c) : num(c)); };
 const fr = (n, d) => { const g = gcd(n, d), s = (n < 0) !== (d < 0) ? '−' : ''; n = Math.abs(n / g); d = Math.abs(d / g); return d === 1 ? s + n : `${s}${n}/${d}`; };
 const PL6 = { x0: -6, x1: 6, y0: -6, y1: 6, box: [20, 20, 360, 360] };
@@ -387,7 +388,7 @@ M['m-simultaneous'] = {
     if (ty === 'll') {
       s += G.fn((x) => m2 * x + c2, COL.blue, 3);
       if (m1 === m2) rows = [lin(m1, c1), lin(m2, c2), 'parallel lines', c1 === c2 ? 'same line: infinitely many solutions' : 'no solution'];
-      else { const x = (c2 - c1) / (m1 - m2), y = m1 * x + c1; if (Math.abs(x) <= 6 && Math.abs(y) <= 6) s += G.pt([x, y], COL.green, 7); rows = [lin(m1, c1) + '   ①', lin(m2, c2) + '   ②', `① = ②: ${fx(m1)}x ${sgn(c1, true)} = ${fx(m2)}x ${sgn(c2, true)}`, `${fx(m1 - m2)}x = ${fx(c2 - c1)}`, `x = ${fx(x, 3)},  y = ${fx(y, 3)}`]; }
+      else { const x = (c2 - c1) / (m1 - m2), y = m1 * x + c1; if (Math.abs(x) <= 6 && Math.abs(y) <= 6) s += G.pt([x, y], COL.green, 7); rows = [lin(m1, c1) + '   ①', lin(m2, c2) + '   ②', `① = ②: ${cx(m1)}${c1 ? sgn(c1) : ''} = ${cx(m2)}${c2 ? sgn(c2) : ''}`, `${cx(m1 - m2)} = ${num(c2 - c1)}`, `x = ${fx(x, 3)},  y = ${fx(y, 3)}`]; }
     } else {
       const f = (x) => x * x + m2; s += G.fn(f, COL.blue, 3);
       const A = 1, B = -m1, Cc = m2 - c1, D = B * B - 4 * A * Cc, xs = D < 0 ? [] : D === 0 ? [-B / 2] : [(-B - Math.sqrt(D)) / 2, (-B + Math.sqrt(D)) / 2];
@@ -443,7 +444,7 @@ M['m-functions'] = {
     s += txt(300, 30, isfg ? 'fg(x): do g first, then f' : 'gf(x): do f first, then g', 13, INK, 'middle', 700);
     // inverse graph
     const P = { x0: -4, x1: 8, y0: -4, y1: 8, box: [20, 160, 230, 230] }, G = grid(P, { step: 1, lab: 2 });
-    s += G.s + G.fn((t) => t, INK3, 1.4) + G.fn(F[1], ACC, 2.6) + G.fn(F[3], COL.green, 2.6) + txt(140, 155, 'f (orange) & f⁻¹ (green): reflections in y = x', 10, INK2);
+    s += G.s + G.fn((t) => t, INK3, 1.4) + G.fn(F[1], ACC, 2.6) + G.fn(F[3], COL.green, 2.6) + txt(140, 155, 'f and f⁻¹ (green) are reflections in y = x', 10, INK2);
     return s + panelCard(270, 160, 318, 'results', [`g(${fx(x)}) = ${fx(gx, 3)}`, `fg(${fx(x)}) = f(${fx(gx, 3)}) = ${fx(fgx, 3)}`, `gf(${fx(x)}) = g(${fx(F[1](x), 3)}) = ${fx(gfx, 3)}`, fgx === gfx ? 'here fg = gf (rare!)' : 'fg ≠ gf in general', `f⁻¹(x) = ${F[2]}`, `f⁻¹(f(${fx(x)})) = ${fx(F[3](F[1](x)), 3)}  — undoes f`], { hi: 1, size: 13 });
   },
 };
@@ -517,7 +518,7 @@ M['m-iteration'] = {
     const k = Math.min(8, Math.floor(u * 10));
     let s = G.s + G.fn((x) => x, INK3, 1.6) + G.fn(It.g, ACC, 3);
     for (let i = 0; i < k; i++) { const a = xs[i], b = xs[i + 1]; if (![a, b].every(Number.isFinite)) break; s += G.seg([a, Math.max(P.y0, Math.min(P.y1, i ? a : P.y0 > 0 ? P.y0 : 0))], [a, b], COL.blue, 1.8) + G.seg([a, b], [b, b], COL.blue, 1.8); }
-    s += G.pt([clamp(v.x0, P.x0, P.x1), clamp(0, P.y0, P.y1)], COL.blue, 5) + txt(185, 370, 'y = x (grey) and y = g(x) (orange): the root is where they meet', 10, INK2);
+    s += G.pt([clamp(v.x0, P.x0, P.x1), clamp(0, P.y0, P.y1)], COL.blue, 5) + txt(185, 370, 'grey: y = x · curve: y = g(x) · the root is where they meet', 10, INK2);
     const rows = xs.slice(0, Math.max(2, k + 1)).map((x, i) => `x${'₀₁₂₃₄₅₆₇₈'[i]} = ${Number.isFinite(x) ? x.toFixed(5) : '—'}`);
     return s + panelCard(366, 20, 222, It.gs, rows.slice(0, 9), { hi: rows.length - 1, size: 12 }) + (k >= 6 && Number.isFinite(xs[8]) ? txt(477, 345, `converges to x ≈ ${xs[8].toFixed(3)}`, 12, ACC, 'middle', 700) : '');
   },
@@ -555,6 +556,171 @@ M['m-circle-equation'] = {
     s += path(`M${G.X(q1[0])} ${G.Y(q1[1])} L${G.X(q2[0])} ${G.Y(q2[1])} L${G.X(q3[0])} ${G.Y(q3[1])}`, INK, 1.5) + handle('P', G.X(P[0]), G.Y(P[1]), `P(${fx(P[0], 2)}, ${fx(P[1], 2)})`, COL.blue);
     const mt = Math.abs(P[1]) < 1e-6 ? null : -P[0] / P[1], c = mt === null ? null : P[1] - mt * P[0];
     return s + panelCard(392, 20, 196, 'centre (0, 0)', [`x² + y² = ${fx(r * r, 2)}`, `radius gradient = ${Number.isFinite(mr) ? fx(mr, 3) : 'vertical'}`, `tangent gradient = ${mt === null ? 'vertical' : fx(mt, 3)}`, '(negative reciprocal)', mt === null ? `tangent: x = ${fx(P[0], 2)}` : `tangent: y = ${fx(mt, 2)}x ${sgn(+c.toFixed(2), true)}`, '', 'tangent ⟂ radius', 'drag P round the circle'], { hi: 4, size: 12 });
+  },
+};
+
+// ───────────────────── Ratio, proportion & rates ─────────────────────
+M['m-ratio'] = {
+  title: 'Sharing in a ratio · bar model', view: [600, 400], dur: 6,
+  sliders: [{ k: 'a', label: 'Ratio a', min: 1, max: 9, step: 1, v: 3 }, { k: 'b', label: 'Ratio b', min: 1, max: 9, step: 1, v: 5 }, { k: 'T', label: 'Total', min: 8, max: 400, step: 8, v: 240, unit: '£' }],
+  draw: ({ v, u }) => {
+    const { a, b, T: tot } = v, parts = a + b, one = tot / parts, W = 520 / parts, g = gcd(a, b), k = Math.ceil(sm(0, 0.6, u) * parts);
+    let s = txt(40, 40, 'Ali', 13, INK, 'start', 700) + txt(40, 110, 'Bea', 13, INK, 'start', 700);
+    for (let i = 0; i < a; i++) s += fill(40 + i * W, 52, W - 4, 40, ACC, 5, i < k ? 0.85 : 0.15) + (i < k ? txt(40 + i * W + W / 2 - 2, 72, '£' + fx(one, 2), W > 50 ? 12 : 9, '#fff', 'middle', 700) : '');
+    for (let i = 0; i < b; i++) s += fill(40 + i * W, 122, W - 4, 40, COL.orange, 5, i + a < k ? 0.85 : 0.15) + (i + a < k ? txt(40 + i * W + W / 2 - 2, 142, '£' + fx(one, 2), W > 50 ? 12 : 9, '#fff', 'middle', 700) : '');
+    return s + panelCard(40, 190, 520, `share £${tot} in the ratio ${a} : ${b}`, [`total parts = ${a} + ${b} = ${parts}`, `one part = £${tot} ÷ ${parts} = £${fx(one, 2)}`, `Ali gets ${a} × £${fx(one, 2)} = £${fx(a * one, 2)},  Bea gets ${b} × £${fx(one, 2)} = £${fx(b * one, 2)}`, g > 1 ? `simplest form ${a / g} : ${b / g}` : 'already in simplest form', `Ali's fraction of the total: ${fr(a, parts)}   ·   1 : n form: 1 : ${fx(b / a, 3)}`], { hi: 2, size: 13 });
+  },
+};
+
+const PROPS = { d: ['y ∝ x', (k, x) => k * x, 'y = kx'], i: ['y ∝ 1/x', (k, x) => k / x, 'y = k/x'], d2: ['y ∝ x²', (k, x) => k * x * x, 'y = kx²'], i2: ['y ∝ 1/x²', (k, x) => k / (x * x), 'y = k/x²'] };
+M['m-proportion'] = {
+  title: 'Direct & inverse proportion', view: [600, 400], dur: 6, plane: { x0: 0, x1: 8, y0: 0, y1: 16, box: [30, 20, 330, 340] }, snap: 0.5,
+  pts: { P: [2, 0] }, constrain: (S, k, q) => [Math.max(0.5, q[0]), 0],
+  choose: [{ k: 't', label: 'Type', opts: Object.entries(PROPS).map(([k, [l]]) => [k, l]) }],
+  sliders: [{ k: 'k', label: 'Constant k', min: 0.5, max: 8, step: 0.5, v: 2, dp: 1 }],
+  draw: (S) => {
+    const [nm, f, eq] = PROPS[S.v.t], k = S.v.k, P = { x0: 0, x1: 8, y0: 0, y1: 16, box: [30, 20, 330, 340] }, G = grid(P, { step: 1, ystep: 2 });
+    const x = S.pt.P[0], y = f(k, x), x2 = x * 2, y2 = f(k, x2);
+    let s = G.s + G.fn((t) => (t <= 0.02 ? NaN : f(k, t)), ACC, 3, 0.02, 8);
+    if (y <= 16) s += handle('P', G.X(x), G.Y(y), `(${fx(x)}, ${fx(y, 2)})`, COL.blue);
+    if (y2 <= 16 && x2 <= 8) s += G.pt([x2, y2], COL.green, 5) + G.lbl([x2, y2], `(${fx(x2)}, ${fx(y2, 2)})`, 8, -10, COL.green);
+    const eff = { d: 'double x → y doubles', i: 'double x → y halves', d2: 'double x → y × 4', i2: 'double x → y ÷ 4' }[S.v.t];
+    return s + panelCard(378, 20, 210, nm, [`${eq},  k = ${fx(k)}`, `x = ${fx(x)} → y = ${fx(y, 3)}`, `x = ${fx(x2)} → y = ${fx(y2, 3)}`, eff, '', 'find k from one pair,', 'then use the formula'], { hi: 3, size: 12 });
+  },
+};
+
+M['m-percentages'] = {
+  title: 'Interest, growth & depreciation', view: [600, 400], dur: 8,
+  choose: [{ k: 'm', label: 'Type', opts: [['c', 'Compound interest'], ['s', 'Simple interest'], ['d', 'Depreciation']] }],
+  sliders: [{ k: 'P', label: 'Start amount', min: 100, max: 5000, step: 100, v: 2000, unit: '£' }, { k: 'r', label: 'Rate', min: 1, max: 20, step: 0.5, v: 5, unit: '%', dp: 1 }, { k: 'n', label: 'Years', min: 1, max: 10, step: 1, v: 5 }],
+  draw: ({ v, u }) => {
+    const { P: p0, r, n, m } = v, mult = m === 'd' ? 1 - r / 100 : 1 + r / 100;
+    const val = (t) => (m === 's' ? p0 * (1 + r / 100 * t) : p0 * Math.pow(mult, t));
+    const k = Math.ceil(sm(0, 0.7, u) * n), top = Math.max(val(n), p0) * 1.1, bw = Math.min(44, 300 / (n + 1));
+    let s = line(40, 330, 380, 330, INK2, 2);
+    for (let t = 0; t <= n; t++) { const h = val(t) / top * 270, x = 50 + t * (320 / (n + 1)); s += fill(x, 330 - h, bw, h, t === 0 ? INK3 : ACC, 4, t <= k ? 0.85 : 0.12) + txt(x + bw / 2, 346, t, 11, INK3) + (t <= k && bw > 30 ? txt(x + bw / 2, 322 - h, '£' + Math.round(val(t)), 9, INK2) : ''); }
+    s += txt(210, 368, 'year', 11, INK3);
+    const rows = m === 's' ? [`interest each year = ${fx(r)}% of £${p0} = £${fx(p0 * r / 100, 2)}`, `after ${n} years: £${p0} + ${n} × £${fx(p0 * r / 100, 2)}`, `= £${val(n).toFixed(2)}`, 'same amount added every year'] : [`multiplier = ${m === 'd' ? '1 − ' : '1 + '}${fx(r / 100, 3)} = ${fx(mult, 4)}`, `after ${n} years: £${p0} × ${fx(mult, 4)}${sup(n)}`, `= £${val(n).toFixed(2)}`, m === 'd' ? 'value falls by the same %' : 'interest earns interest', `${m === 'd' ? 'loss' : 'growth'}: ${fx(Math.abs(val(n) / p0 - 1) * 100, 1)}% overall`];
+    return s + panelCard(396, 30, 192, m === 's' ? 'simple interest' : m === 'c' ? 'compound interest' : 'depreciation', rows, { hi: 2, size: 11.5 });
+  },
+};
+
+M['m-compound-measures'] = {
+  title: 'Speed, density & pressure', view: [600, 400], dur: 6, live: true,
+  choose: [{ k: 'm', label: 'Measure', opts: [['s', 'Speed'], ['d', 'Density'], ['p', 'Pressure']] }],
+  sliders: [{ k: 'a', label: 'Distance / mass / force', min: 10, max: 200, step: 10, v: 120 }, { k: 'b', label: 'Time / volume / area', min: 1, max: 10, step: 1, v: 4 }],
+  draw: ({ v, t }) => {
+    const { a, b, m } = v, q = a / b;
+    const tri = (top, l, r) => path('M470 40 L560 190 L380 190 Z', INK, 2, '#f6f3ec') + line(410, 140, 530, 140, INK, 2) + line(470, 140, 470, 190, INK, 2) + txt(470, 105, top, 18, ACC, 'middle', 700) + txt(432, 168, l, 18, INK, 'middle', 700) + txt(508, 168, r, 18, INK, 'middle', 700);
+    let s = '';
+    if (m === 's') { const ph = (t % (b * 0.6)) / (b * 0.6); s += line(40, 140, 340, 140, INK3, 2) + tr(40 + ph * 280, 120, path('M0 14 h34 v-10 l-8 -8 h-16 l-8 8z', INK, 1.5, ACC) + dot(8, 16, 4, INK) + dot(27, 16, 4, INK)) + txt(190, 170, `${a} km in ${b} h`, 13, INK2) + tri('D', 'S', 'T'); }
+    if (m === 'd') { const side = 40 + b * 10; s += path(`M80 ${200 - side} h${side} l26 -20 h-${side} z M${80 + side} ${200 - side} v${side} l26 -20 v-${side} z`, INK, 1.5, SOFT) + fill(80, 200 - side, side, side, ACC, 2, Math.min(0.9, q / 50)) + txt(80 + side / 2, 220, `${a} g, ${b} cm³`, 12, INK2) + tri('M', 'D', 'V'); }
+    if (m === 'p') { const w = 30 + b * 22; s += fill(40, 180, 300, 10, '#d9d2c0', 2) + fill(190 - w / 2, 120, w, 60, ACC, 4, 0.75) + [0, 1, 2].map((i) => arrow(190 - w / 3 + i * w / 3, 70, 190 - w / 3 + i * w / 3, 116, 'acc', 8)).join('') + txt(190, 210, `${a} N on ${b} m²`, 12, INK2) + tri('F', 'P', 'A'); }
+    const rows = m === 's' ? [`speed = distance ÷ time`, `= ${a} ÷ ${b} = ${fx(q, 2)} km/h`, `= ${fx(q / 3.6, 3)} m/s (÷ 3.6)`] : m === 'd' ? ['density = mass ÷ volume', `= ${a} ÷ ${b} = ${fx(q, 2)} g/cm³`, q > 1 ? 'denser than water: sinks' : 'less dense than water: floats'] : ['pressure = force ÷ area', `= ${a} ÷ ${b} = ${fx(q, 2)} N/m² (Pa)`, 'bigger area → smaller pressure'];
+    return s + panelCard(40, 250, 520, 'cover the one you want in the triangle', rows, { hi: 1, size: 14 });
+  },
+};
+
+// ───────────────────── Geometry & measures ─────────────────────
+M['m-angles'] = {
+  title: 'Angles: parallel lines & polygons', view: [600, 400], dur: 6,
+  choose: [{ k: 'm', label: 'Topic', opts: [['par', 'Parallel lines'], ['poly', 'Polygons']] }, { k: 'r', label: 'Pair', opts: [['corr', 'Corresponding'], ['alt', 'Alternate'], ['co', 'Co-interior']] }],
+  sliders: [{ k: 'n', label: 'Polygon sides', min: 3, max: 12, step: 1, v: 6 }],
+  pts: { T: [380, 60] }, constrain: (S, k, q) => [clamp(q[0], 120, 480), 60],
+  draw: (S) => {
+    if (S.v.m === 'poly') {
+      const n = S.v.n, R0 = 120, cx = 180, cy = 205, pts = Array.from({ length: n }, (_, i) => [cx + R0 * Math.cos(-Math.PI / 2 + i * 2 * Math.PI / n), cy + R0 * Math.sin(-Math.PI / 2 + i * 2 * Math.PI / n)]);
+      let s = path('M' + pts.map((p) => p.map((z) => z.toFixed(1)).join(' ')).join('L') + 'Z', INK, 2.4, SOFT);
+      const k = Math.ceil(sm(0, 0.6, S.u) * (n - 2)); for (let i = 1; i <= k; i++) s += line(pts[0][0], pts[0][1], pts[i + 1 < n ? i + 1 : 1][0], pts[i + 1 < n ? i + 1 : 1][1], INK3, 1.2, '4 4');
+      const p0 = pts[1], p1 = pts[2], dx = p1[0] - p0[0], dy = p1[1] - p0[1], ext = [p1[0] + dx * 0.5, p1[1] + dy * 0.5]; s += line(p1[0], p1[1], ext[0], ext[1], ACC, 2, '5 4') + txt(p1[0] + 14, p1[1] - 4, 'ext', 11, ACC, 'start', 700);
+      return s + panelCard(330, 40, 258, `regular ${n}-sided polygon`, [`split into ${n} − 2 = ${n - 2} triangles`, `interior sum = (${n} − 2) × 180° = ${(n - 2) * 180}°`, `each interior = ${fx((n - 2) * 180 / n, 2)}°`, `each exterior = 360° ÷ ${n} = ${fx(360 / n, 2)}°`, 'exterior angles always sum to 360°', 'interior + exterior = 180°'], { hi: 2, size: 12 });
+    }
+    const T = S.pt.T, B = [600 - T[0] - 40, 340], ang = Math.atan2(B[1] - T[1], B[0] - T[0]);
+    const atY = (y) => T[0] + (B[0] - T[0]) * (y - T[1]) / (B[1] - T[1]), y1 = 150, y2 = 260, X1 = atY(y1), X2 = atY(y2);
+    const deg = ((Math.atan2(-(B[1] - T[1]), B[0] - T[0]) * 180) / Math.PI + 360) % 180, acute = deg > 90 ? 180 - deg : deg, a = deg; // angle between transversal and parallel line (right side, above)
+    let s = line(40, y1, 560, y1, INK, 2.5) + line(40, y2, 560, y2, INK, 2.5) + txt(560, y1 - 10, '›', 18, INK, 'end') + txt(560, y2 - 10, '›', 18, INK, 'end') + line(T[0], T[1], B[0], B[1], INK2, 2.5);
+    const arc = (cx, cy, a0, a1, c) => { const r = 28, p = (q) => [cx + r * Math.cos(q), cy - r * Math.sin(q)]; const [x0, y0] = p(a0), [x1, y1b] = p(a1); return path(`M${cx} ${cy} L${x0.toFixed(1)} ${y0.toFixed(1)} A${r} ${r} 0 0 0 ${x1.toFixed(1)} ${y1b.toFixed(1)} Z`, c, 1.5, c === ACC ? 'rgba(47,91,255,.25)' : 'rgba(15,157,116,.25)'); };
+    const tA = (Math.PI * a) / 180, up = tA, dn = tA + Math.PI; // direction of transversal going up
+    // angle above-right at top intersection: from 0 to up
+    let s2 = arc(X1, y1, 0, up, ACC);
+    const r = S.v.r;
+    if (r === 'corr') s2 += arc(X2, y2, 0, up, COL.green);
+    if (r === 'alt') s2 = arc(X1, y1, Math.PI, Math.PI + up, ACC) + arc(X2, y2, 0, up, COL.green);
+    if (r === 'co') s2 = arc(X1, y1, Math.PI + up, 2 * Math.PI, ACC) + arc(X2, y2, 0, up, COL.green);
+    const shown = r === 'co' ? [`${fx(180 - a, 1)}° + ${fx(a, 1)}° = 180°`, 'co-interior angles add to 180° (C shape)'] : r === 'alt' ? [`both ${fx(a, 1)}°`, 'alternate angles are equal (Z shape)'] : [`both ${fx(a, 1)}°`, 'corresponding angles are equal (F shape)'];
+    return s + s2 + handle('T', T[0], T[1], 'drag', COL.blue) + panelCard(40, 300, 520, '', [...shown, 'vertically opposite angles are equal · angles on a straight line add to 180°'], { hi: 0, size: 13 });
+  },
+};
+
+M['m-shapes'] = {
+  title: 'Similar shapes · scale factors', view: [600, 400], dur: 6,
+  pts: { A: [80, 300], B: [220, 300], Cc: [120, 200] },
+  constrain: (S, k, q) => [clamp(q[0], 30, 260), clamp(q[1], 60, 330)],
+  sliders: [{ k: 'k', label: 'Scale factor k', min: 0.5, max: 2.5, step: 0.25, v: 1.5, dp: 2 }],
+  draw: (S) => {
+    const { A, B, Cc } = S.pt, k = S.v.k, d = (p, q) => Math.hypot(p[0] - q[0], p[1] - q[1]) / 20;
+    const tri = (p, c, f) => path(`M${p[0][0]} ${p[0][1]} L${p[1][0]} ${p[1][1]} L${p[2][0]} ${p[2][1]} Z`, c, 2.4, f);
+    const area = Math.abs((B[0] - A[0]) * (Cc[1] - A[1]) - (Cc[0] - A[0]) * (B[1] - A[1])) / 2 / 400;
+    const ox = 300, oy = 330, img = [A, B, Cc].map((p) => [ox + (p[0] - 30) * k * 0.55, oy - (330 - p[1]) * k * 0.55]);
+    let s = tri([A, B, Cc], INK, SOFT) + tri(img, ACC, 'rgba(47,91,255,.08)');
+    const ang = (p, q, r) => { const a1 = Math.atan2(q[1] - p[1], q[0] - p[0]), a2 = Math.atan2(r[1] - p[1], r[0] - p[0]); let x = Math.abs(a1 - a2) * 180 / Math.PI; return x > 180 ? 360 - x : x; };
+    const angs = [ang(A, B, Cc), ang(B, Cc, A), ang(Cc, A, B)];
+    [[A, B], [B, Cc], [Cc, A]].forEach(([p, q], i) => { const L0 = d(p, q); s += txt((p[0] + q[0]) / 2 + (i === 0 ? 0 : -14), (p[1] + q[1]) / 2 + (i === 0 ? 16 : 0), fx(L0, 1), 11, INK2, 'middle', 600); const pi = img[[0, 1, 2][i]], qi = img[[1, 2, 0][i]]; s += txt((pi[0] + qi[0]) / 2 + (i === 0 ? 0 : -14), (pi[1] + qi[1]) / 2 + (i === 0 ? 16 : 0), fx(L0 * k, 1), 11, ACC, 'middle', 700); });
+    s += handle('A', A[0], A[1], '', INK2) + handle('B', B[0], B[1], '', INK2) + handle('Cc', Cc[0], Cc[1], '', INK2);
+    return s + panelCard(330, 20, 258, 'similar: same angles, sides × k', [`angles: ${angs.map((x) => fx(x, 0) + '°').join(', ')} (unchanged)`, `lengths × ${k}`, `area: ${fx(area, 2)} → ${fx(area * k * k, 2)}  (× k² = ${fx(k * k, 3)})`, `volume of similar solids × k³ = ${fx(k ** 3, 3)}`, 'congruent: k = 1 (SSS, SAS, ASA, RHS)'], { hi: 2, size: 11.5 });
+  },
+};
+
+M['m-constructions'] = {
+  title: 'Constructions & bearings', view: [600, 400], dur: 8,
+  choose: [{ k: 'm', label: 'Construct', opts: [['pb', 'Perpendicular bisector'], ['ab', 'Angle bisector'], ['br', 'Bearing']] }],
+  pts: { A: [150, 250], B: [430, 210] }, constrain: (S, k, q) => { const o = S.pt[k === 'A' ? 'B' : 'A'], c = [clamp(q[0], 40, 560), clamp(q[1], 40, 360)]; return Math.hypot(c[0] - o[0], c[1] - o[1]) < 60 ? null : c; },
+  draw: (S) => {
+    const { A, B } = S.pt, u = S.u, m = S.v.m; let s = '';
+    if (m === 'br') {
+      const dx = B[0] - A[0], dy = B[1] - A[1], brg = ((Math.atan2(dx, -dy) * 180) / Math.PI + 360) % 360, back = (brg + 180) % 360, f3 = (x) => String(Math.round(x) % 360).padStart(3, '0');
+      s += arrow(A[0], A[1], A[0], A[1] - 90, 'thin', 8) + txt(A[0], A[1] - 102, 'N', 13, INK, 'middle', 700) + arrow(B[0], B[1], B[0], B[1] - 70, 'thin', 8) + txt(B[0], B[1] - 82, 'N', 13, INK, 'middle', 700) + line(A[0], A[1], B[0], B[1], ACC, 2.5);
+      const r = 44, a1 = (brg * Math.PI) / 180, ex = A[0] + r * Math.sin(a1), ey = A[1] - r * Math.cos(a1);
+      s += path(`M${A[0]} ${A[1] - r} A${r} ${r} 0 ${brg > 180 ? 1 : 0} 1 ${ex.toFixed(1)} ${ey.toFixed(1)}`, COL.green, 2.5) + handle('A', A[0], A[1], 'A', COL.blue) + handle('B', B[0], B[1], 'B', COL.blue);
+      return s + panelCard(40, 300, 520, 'bearings: from North, clockwise, 3 figures', [`bearing of B from A = ${f3(brg)}°`, `bearing of A from B = ${f3(back)}°  (± 180°)`], { hi: 0, size: 14 });
+    }
+    if (m === 'pb') {
+      const d = Math.hypot(B[0] - A[0], B[1] - A[1]), r = d * 0.72, mx = (A[0] + B[0]) / 2, my = (A[1] + B[1]) / 2, ux = (B[0] - A[0]) / d, uy = (B[1] - A[1]) / d, h = Math.sqrt(Math.max(0, r * r - (d / 2) ** 2));
+      const P1 = [mx - uy * h, my + ux * h], P2 = [mx + uy * h, my - ux * h], q = sm(0, 0.35, u), q2 = sm(0.3, 0.6, u), q3 = sm(0.6, 0.85, u);
+      const arcAt = (c, base) => { const a0 = Math.atan2(P1[1] - c[1], P1[0] - c[0]), a1 = Math.atan2(P2[1] - c[1], P2[0] - c[0]); let da = a1 - a0; if (da > Math.PI) da -= 2 * Math.PI; if (da < -Math.PI) da += 2 * Math.PI; const pts = []; for (let i = 0; i <= 30; i++) { const a = a0 - da * 0.15 + da * 1.3 * i / 30 * base; pts.push([c[0] + r * Math.cos(a), c[1] + r * Math.sin(a)]); } return pl(pts, 'thin'); };
+      s += line(A[0], A[1], B[0], B[1], INK, 2.5) + (q > 0 ? arcAt(A, q) : '') + (q2 > 0 ? arcAt(B, q2) : '') + (q3 > 0 ? line(P1[0], P1[1], lerp(P1[0], P2[0], q3), lerp(P1[1], P2[1], q3), ACC, 2.5) : '') + dot(P1[0], P1[1], 4, INK) + dot(P2[0], P2[1], 4, INK);
+      s += handle('A', A[0], A[1], 'A', COL.blue) + handle('B', B[0], B[1], 'B', COL.blue);
+      return s + panelCard(30, 30, 230, 'perpendicular bisector', ['compasses more than half AB', 'arc from A, then the same from B', 'join the crossing points', 'every point on it is equidistant', 'from A and B (a locus)'], { size: 11.5 });
+    }
+    // angle bisector at vertex A between ray to B and horizontal ray
+    const V = A, r = 80, a1 = 0, a2 = Math.atan2(-(B[1] - V[1]), B[0] - V[0]), mid = a2 / 2, P1 = [V[0] + r, V[1]], P2 = [V[0] + r * Math.cos(a2), V[1] - r * Math.sin(a2)];
+    const q = sm(0, 0.3, u), q2 = sm(0.3, 0.6, u), q3 = sm(0.6, 0.85, u), deg = (a2 * 180) / Math.PI;
+    s += line(V[0], V[1], 560, V[1], INK, 2.5) + line(V[0], V[1], B[0], B[1], INK, 2.5) + (q ? path(`M${P1[0]} ${P1[1]} A${r} ${r} 0 0 ${a2 > 0 ? 0 : 1} ${(V[0] + r * Math.cos(a2 * q)).toFixed(1)} ${(V[1] - r * Math.sin(a2 * q)).toFixed(1)}`, INK3, 1.5) : '');
+    const W = [P1[0] + P2[0] - V[0], P1[1] + P2[1] - V[1]];
+    const smallArc = (c, k2) => { const a0 = Math.atan2(W[1] - c[1], W[0] - c[0]), pts = []; for (let i = 0; i <= 12; i++) { const a = a0 - 0.3 + 0.6 * (i / 12) * k2; pts.push([c[0] + r * Math.cos(a), c[1] + r * Math.sin(a)]); } return pl(pts, 'thin'); };
+    s += dot(P1[0], P1[1], 3, INK) + dot(P2[0], P2[1], 3, INK) + (q2 ? smallArc(P1, q2) + smallArc(P2, q2) : '') + (q2 > 0.99 ? dot(W[0], W[1], 3.5, INK) : '');
+    s += q3 ? line(V[0], V[1], lerp(V[0], V[0] + 300 * Math.cos(mid), q3), lerp(V[1], V[1] - 300 * Math.sin(mid), q3), ACC, 2.5) : '';
+    s += handle('A', V[0], V[1], 'vertex', COL.blue) + handle('B', B[0], B[1], '', COL.blue);
+    return s + panelCard(30, 30, 240, 'angle bisector', [`angle = ${fx(Math.abs(deg), 1)}°, halves = ${fx(Math.abs(deg) / 2, 1)}°`, 'arc from the vertex cuts both arms', 'equal arcs from those two points', 'join the vertex to the crossing', 'points on it are equidistant from both arms'], { size: 11.5, hi: 0 });
+  },
+};
+
+M['m-transformations'] = {
+  title: 'Transformations', view: [600, 400], dur: 6, plane: { x0: -8, x1: 8, y0: -8, y1: 8, box: [20, 20, 360, 360] }, snap: 1,
+  pts: { O: [0, 0] },
+  choose: [{ k: 't', label: 'Transformation', opts: [['tr', 'Translation'], ['rf', 'Reflection'], ['ro', 'Rotation'], ['en', 'Enlargement']] }, { k: 'l', label: 'Mirror / angle', opts: [['x', 'x-axis / 90° cw'], ['y', 'y-axis / 90° acw'], ['yx', 'y = x / 180°']] }],
+  sliders: [{ k: 'a', label: 'Vector x / scale factor', min: -3, max: 3, step: 0.5, v: 2, dp: 1 }, { k: 'b', label: 'Vector y', min: -6, max: 6, step: 1, v: -3 }],
+  draw: (S) => {
+    const P = { x0: -8, x1: 8, y0: -8, y1: 8, box: [20, 20, 360, 360] }, G = grid(P, { step: 1, lab: 2 }), obj = [[1, 1], [3, 1], [3, 2], [2, 2], [2, 4], [1, 4]];
+    const { t, l, a, b } = S.v, O = S.pt.O, q = sm(0.1, 0.7, S.u);
+    const map = (p) => { const [x, y] = p; if (t === 'tr') return [x + Math.round(a), y + b]; if (t === 'rf') return l === 'x' ? [x, -y] : l === 'y' ? [-x, y] : [y, x]; if (t === 'ro') { const dx = x - O[0], dy = y - O[1]; return l === 'x' ? [O[0] + dy, O[1] - dx] : l === 'y' ? [O[0] - dy, O[1] + dx] : [O[0] - dx, O[1] - dy]; } return [O[0] + a * (x - O[0]), O[1] + a * (y - O[1])]; };
+    const img = obj.map(map), mid = obj.map((p, i) => [lerp(p[0], img[i][0], q), lerp(p[1], img[i][1], q)]);
+    let s = G.s + G.polyg(obj, INK, SOFT) + G.polyg(mid, ACC, 'rgba(47,91,255,.12)', 2.4);
+    if (t === 'rf') s += l === 'x' ? G.seg([-8, 0], [8, 0], COL.red, 2.4) : l === 'y' ? G.seg([0, -8], [0, 8], COL.red, 2.4) : G.seg([-8, -8], [8, 8], COL.red, 2.4);
+    if (t === 'en') obj.forEach((p, i) => (s += G.seg(O, img[i], INK3, 1, '4 4')));
+    if (t === 'ro' || t === 'en') s += handle('O', G.X(O[0]), G.Y(O[1]), 'centre', COL.red);
+    const desc = { tr: [`translation by vector (${Math.round(a)}, ${b})`, 'every point moves the same way', 'image is congruent'], rf: [`reflection in ${l === 'x' ? 'the x-axis (y = 0)' : l === 'y' ? 'the y-axis (x = 0)' : 'the line y = x'}`, 'same distance on the other side', 'image is congruent'], ro: [`rotation ${l === 'yx' ? '180°' : '90° ' + (l === 'x' ? 'clockwise' : 'anticlockwise')}`, `about (${O[0]}, ${O[1]})`, 'give angle, direction & centre'], en: [`enlargement, scale factor ${fx(a)}`, `centre (${O[0]}, ${O[1]})`, a < 0 ? 'negative: image is inverted through the centre' : Math.abs(a) < 1 ? '|k| &lt; 1: image is smaller' : 'image is similar, not congruent'] }[t];
+    return s + panelCard(392, 20, 196, 'describe it fully', desc.concat(['', 'object: grey · image: coloured']), { hi: 0, size: 11.5 });
   },
 };
 
