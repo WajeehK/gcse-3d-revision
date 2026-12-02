@@ -2,6 +2,13 @@ import maths from './maths.js';
 import physics from './physics.js';
 import chemistry from './chemistry.js';
 import biology from './biology.js';
+import computing from './computing.js';
+import business from './business.js';
+import geography from './geography.js';
+import history from './history.js';
+import englang from './englang.js';
+import englit from './englit.js';
+const ALL = [maths, physics, chemistry, biology, computing, business, geography, history, englang, englit];
 
 export const BOARDS = [
   { id: 'aqa', k: 'A', short: 'AQA', name: 'AQA GCSE' },
@@ -13,8 +20,10 @@ export const BOARDS = [
 ];
 const byKey = Object.fromEntries(BOARDS.map((b) => [b.k, b.id]));
 import { MODEL_IDS } from '../models/ids.js';
-export const SUBJECTS = [maths, physics, chemistry, biology].map((s) => ({ id: s.id, name: s.name, units: s.units.map((u) => u[0]) }));
-export const ACCENT = { maths: '#2f5bff', physics: '#ff5a36', chemistry: '#0f9d74', biology: '#c2417f' };
+export const SUBJECTS = ALL.map((s) => ({ id: s.id, name: s.name, units: s.units.map((u) => u[0]) }));
+export const ACCENT = { maths: '#2f5bff', physics: '#ff5a36', chemistry: '#0f9d74', biology: '#c2417f', computing: '#0b84a5', business: '#b7791f', geography: '#4d7c0f', history: '#8b5a2b', englang: '#6a4fc9', englit: '#9f1239' };
+/** Subjects with no Foundation/Higher tiers. */
+export const NOTIER = ['computing', 'business', 'geography', 'history', 'englang', 'englit'];
 
 function point(raw) {
   let text = raw, higher = false, separate = false;
@@ -26,7 +35,7 @@ function point(raw) {
   return { text, higher, separate };
 }
 export const TOPICS = [];
-for (const s of [maths, physics, chemistry, biology]) {
+for (const s of ALL) {
   for (const [unit, list] of s.units) {
     for (const [id, title, boards, flags, kp, eq, tip, scene] of list) {
       TOPICS.push({

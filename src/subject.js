@@ -31,7 +31,7 @@ function draw() {
       return `<a class="trow${vis ? '' : ' off'}" href="${urlFor(t)}"><span class="tr-main"><span class="tr-title">${esc(t.title)}</span><span class="tr-badges">${kindBadge(t)}${tierBadges(t, s)}${vis ? '' : boardBadges(t, s)}</span></span><span class="tr-go">→</span></a>`;
     }).join('')}</div></section>`;
   }).join('');
-  const tier = tierLabels(s.board)[s.higher ? 1 : 0];
+  const tier = s.tiered === false ? 'all content' : tierLabels(s.board)[s.higher ? 1 : 0];
   app.innerHTML = `<header class="sub-head"><div>
       <p class="eyebrow">${s.mine ? `${esc(b.name)} · ${tier}${s.combined ? ' · Combined Science' : ''}` : 'All boards'}</p>
       <h1>${sub.name}</h1>

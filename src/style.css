@@ -878,3 +878,30 @@ p.flagged { padding-left: 12px; border-left: 2px solid var(--accent-soft); }
 .m-view.dragging{touch-action:none}
 .m-view [data-drag] .halo{fill:var(--accent);opacity:.14;transition:opacity .2s}
 .m-view [data-drag]:hover .halo{opacity:.28}
+
+.s-computing { --accent: #0b84a5; --accent-soft: #d5eef5; }
+.s-business { --accent: #b7791f; --accent-soft: #f6e9cf; }
+.s-geography { --accent: #4d7c0f; --accent-soft: #e3efcf; }
+.s-history { --accent: #8b5a2b; --accent-soft: #f0e3d4; }
+.s-englang { --accent: #6a4fc9; --accent-soft: #e6e0f8; }
+.s-englit { --accent: #9f1239; --accent-soft: #f8dbe2; }
+.pk-ico.s-computing i { border-radius: 2px; width: 16px; height: 10px; transform: none; }
+.pk-ico.s-business i { border-radius: 2px 2px 8px 8px; transform: none; }
+.pk-ico.s-geography i { border-radius: 50%; box-shadow: inset -4px -2px 0 rgba(255,255,255,.45); transform: none; }
+.pk-ico.s-history i { border-radius: 7px 7px 2px 2px; transform: none; }
+.pk-ico.s-englang i { border-radius: 2px; width: 16px; height: 4px; transform: none; box-shadow: 0 -6px 0 var(--accent), 0 6px 0 var(--accent); }
+.pk-ico.s-englit i { border-radius: 1px 4px 4px 1px; width: 12px; height: 16px; transform: none; }
+.brow-none { font: 400 13px/1.4 var(--sans); color: var(--ink-3); }
+/* text explorer models */
+.m-html { position: absolute; inset: 0; overflow: auto; padding: 6px 20px 84px; font: 400 16.5px/1.8 var(--serif); color: var(--ink); }
+.m-html .src { display: block; font: 500 11px/1.4 var(--mono); letter-spacing: .05em; text-transform: uppercase; color: var(--ink-3); margin: 0 0 10px; }
+.m-html p { margin: 0 0 12px; }
+.m-html .verse { white-space: pre-line; }
+.m-html .hl { --c: var(--accent); background: color-mix(in srgb, var(--c) 14%, transparent); box-shadow: inset 0 -2px 0 var(--c); border-radius: 3px; padding: 0 2px; cursor: pointer; transition: background .15s, opacity .2s; }
+.m-html .hl:hover, .m-html .hl.on { background: color-mix(in srgb, var(--c) 34%, transparent); }
+.m-html .hl.pick { outline: 2px solid var(--c); outline-offset: 1px; }
+.m-html .note { margin-top: 14px; padding: 12px 14px; border-radius: 10px; background: var(--card, #fff); border: 1px solid color-mix(in srgb, var(--c, var(--accent)) 35%, transparent); font: 400 14px/1.55 var(--sans); }
+.m-html .note b { color: var(--c, var(--accent)); font-weight: 600; }
+.m-html .legend { display: flex; flex-wrap: wrap; gap: 6px 14px; font: 500 12px/1.4 var(--sans); color: var(--ink-2); margin: 0 0 12px; }
+.m-html .legend i { display: inline-block; width: 10px; height: 10px; border-radius: 3px; margin-right: 5px; background: var(--c); vertical-align: -1px; }
+@media (max-width: 960px) { .m-html { font-size: 15px; padding: 4px 12px 70px; } }

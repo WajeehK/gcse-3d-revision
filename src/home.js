@@ -1,7 +1,7 @@
 import { initPage } from './core/page.js';
 import { auth } from './core/auth.js';
 import { BOARDS, TOPICS, SUBJECTS } from './data/index.js';
-import { COURSE_OPTIONS, SCIENCES, boardInfo, tierLabels, tierName, courseName, mySubjects, courseFor, visible } from './core/store.js';
+import { COURSE_OPTIONS, SCIENCES, boardInfo, tierLabels, tierName, courseName, mySubjects, courseFor, visible, hasTier } from './core/store.js';
 import { esc, openSearch } from './core/shell.js';
 import { ART } from './core/art.js';
 
@@ -70,7 +70,7 @@ function boardRows(sel) {
       <div class="brow-h"><span class="pk-ico s-${c.subject === 'combined' ? 'chemistry' : c.subject}"><i></i></span><b>${courseName(c)}</b>${c.board ? `<span class="brow-sel">${esc(boardInfo(c.board).name)}</span>` : '<span class="brow-sel need">Choose a board</span>'}</div>
       <div class="brow-boards"><div><span>GCSE</span><div class="chips">${BOARDS.filter((x) => !x.igcse).map(b).join('')}</div></div>
       <div><span>International GCSE</span><div class="chips">${BOARDS.filter((x) => x.igcse).map(b).join('')}</div></div></div>
-      <div class="brow-tier"><span>Tier</span><div class="seg"><button type="button" data-tier="foundation" aria-pressed="${c.tier !== 'higher'}">${lo}</button><button type="button" data-tier="higher" aria-pressed="${c.tier === 'higher'}">${hi}</button></div></div>
+      ${!hasTier(c.subject) ? '<div class="brow-tier"><span>Tier</span><span class="brow-none">No tiers for this subject</span></div>' : `<div class="brow-tier"><span>Tier</span><div class="seg"><button type="button" data-tier="foundation" aria-pressed="${c.tier !== 'higher'}">${lo}</button><button type="button" data-tier="higher" aria-pressed="${c.tier === 'higher'}">${hi}</button></div></div>`}
     </div>`;
   }).join('');
 }
@@ -133,7 +133,7 @@ function viewDashboard(u) {
       <div class="scard-art">${ART[subject]}</div>
       <div class="scard-body"><span class="scard-board">${esc(boardInfo(course.board).name)}</span>
         <h2>${course.subject === 'combined' ? `<small>Combined Science</small>` : ''}${s.name}</h2>
-        <p class="scard-meta"><span>${tierName(course)} tier</span></p>
+        <p class="scard-meta"><span>${hasTier(subject) ? tierName(course) + ' tier' : 'No tiers: one paper for everyone'}</span></p>
         <div class="scard-foot"><span>${list.length} topics · ${units} units${n3 ? ` · ${n3} interactive` : ''}</span><span class="go">→</span></div></div></a>`;
   }).join('');
   app.innerHTML = `<section class="home-dash">

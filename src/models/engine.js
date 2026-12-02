@@ -79,6 +79,7 @@ export function mountModel(col, cfg, notesRoot) {
   panel.querySelectorAll('[data-part]').forEach(bindTerm);
   view.addEventListener('pointerover', (e) => { const p = e.target.closest?.('[data-part]'); if (p && e.pointerType === 'mouse') { pinned = false; setPart(p.dataset.part); } });
   view.addEventListener('pointerleave', () => { if (!pinned) setPart(null); });
+  view.addEventListener('click', (e) => { const a = e.target.closest?.('[data-act]'); if (a && cfg.act) { cfg.act(S, a.dataset.act); dirty = true; } });
   view.addEventListener('click', (e) => { const p = e.target.closest?.('[data-part]'); if (p) { pinned = true; setPart(p.dataset.part); } else if (pinned) { pinned = false; setPart(null); } });
   if (notesRoot) linkNotes(notesRoot, parts).forEach(bindTerm);
 
@@ -113,7 +114,7 @@ export function mountModel(col, cfg, notesRoot) {
   });
 
   // ---- timeline
-  const tl = createTimeline($('.m-tl'), { duration: dur, chapters, loop: cfg.loop !== false, onUpdate: (t) => { S.t = t; dirty = true; } });
+  const tl = createTimeline($('.m-tl'), { duration: dur, chapters, loop: cfg.loop !== false, onUpdate: (t) => { S.t = t; if (!cfg.static) dirty = true; } });
 
   function stepAt(t) { let i = 0; chapters.forEach((c, j) => { if (t >= c.t) i = j; }); return i; }
   let lastCap = '';
@@ -125,7 +126,8 @@ export function mountModel(col, cfg, notesRoot) {
       const ls = cfg.layers(S);
       tilt.style.transform = `rotateX(${rx}deg) rotateY(${ry}deg)`;
       tilt.innerHTML = ls.map((l) => `<svg class="m-layer${l.part ? '' : ''}" viewBox="0 0 ${W} ${H}" style="transform:translateZ(${(l.z * (14 + S.ex * 70)).toFixed(1)}px)"${l.part ? ` data-layer="${l.part}"` : ''}>${l.part ? `<g data-part="${l.part}">${l.body}</g>` : l.body}</svg>`).join('');
-    } else tilt.innerHTML = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(cfg.title || 'Interactive model')}">${cfg.draw(S)}</svg>`;
+    } else if (cfg.html) tilt.innerHTML = `<div class="m-html">${cfg.html(S)}</div>`;
+    else tilt.innerHTML = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(cfg.title || 'Interactive model')}">${cfg.draw(S)}</svg>`;
     if (active) { view.classList.add('has-on'); tilt.querySelectorAll(`[data-part="${active}"]`).forEach((e) => e.classList.add('on')); } else view.classList.remove('has-on');
     if (outEl && cfg.out) outEl.innerHTML = cfg.out(S).map(([k, x]) => `<span><i>${k}</i><b>${x}</b></span>`).join('');
     if (steps.length) panel.querySelectorAll('[data-step]').forEach((b, i) => b.classList.toggle('on', i === S.step));
