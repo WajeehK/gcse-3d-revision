@@ -1,62 +1,77 @@
-import { TOPICS, SUBJECTS, ACCENT, topicUrl } from '../data/index.js';
-import { settings, boardInfo, visible } from './store.js';
+import { TOPICS, SUBJECTS, ACCENT } from '../data/index.js';
+import { visible, mySubjects, courseFor } from './store.js';
+import { auth } from './auth.js';
 
 const ICON = {
   search: '<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><circle cx="9" cy="9" r="5.5"/><path d="M13.2 13.2 17 17"/></svg>',
   home: '<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"><path d="M3.5 8.5 10 3.5l6.5 5V16a.5.5 0 0 1-.5.5h-4v-5h-4v5H4a.5.5 0 0 1-.5-.5z"/></svg>',
-  book: '<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"><path d="M10 5.5C8.5 4.2 6.3 3.8 3.5 4v11.5c2.8-.2 5 .2 6.5 1.5 1.5-1.3 3.7-1.7 6.5-1.5V4c-2.8-.2-5 .2-6.5 1.5zM10 5.5V17"/></svg>',
-  chart: '<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M4 16V10M8 16V5M12 16v-8M16 16V3"/></svg>',
+  user: '<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><circle cx="10" cy="7" r="3.2"/><path d="M3.8 16.5c.9-3 3.3-4.6 6.2-4.6s5.3 1.6 6.2 4.6"/></svg>',
 };
-export const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
-export const urlFor = (t) => (t.scene ? t.scene : topicUrl(t));
+export const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
+export const urlFor = (t) => (t.scene ? t.scene : `topic.html?id=${t.id}`);
+export const initials = (n) => String(n || '?').trim().split(/\s+/).slice(0, 2).map((w) => w[0]).join('').toUpperCase();
 
+/** Top bar actions (search + account menu), subject nav limited to the user's subjects, phone tab bar. */
 export function initShell() {
   const bar = document.querySelector('.topbar');
-  if (bar && !bar.querySelector('.tb-actions')) {
-    const s = settings(), b = boardInfo(s.board);
-    const a = document.createElement('div');
-    a.className = 'tb-actions';
-    a.innerHTML = `<button class="tb-search" type="button" aria-label="Search all topics">${ICON.search}<span>Search topics</span><kbd>/</kbd></button>
-      <a class="tb-board" href="./#setup" title="Change exam board">${esc(b ? b.short : 'All boards')}</a>`;
-    bar.appendChild(a);
-    a.querySelector('.tb-search').addEventListener('click', openSearch);
+  const u = auth.current();
+  if (!bar || bar.dataset.shell) return;
+  bar.dataset.shell = 1;
+  const nav = bar.querySelector('.subnav');
+  if (nav && !u?.profile?.courses?.length) nav.remove();
+  else if (nav) {
+    const cur = nav.querySelector('[aria-current]')?.getAttribute('href');
+    nav.innerHTML = mySubjects().map(({ subject }) => { const s = SUBJECTS.find((x) => x.id === subject); const href = `subject.html?s=${subject}`; return `<a href="${href}"${href === cur ? ' aria-current="page"' : ''}>${s.name}</a>`; }).join('');
   }
-  if (!document.querySelector('.tabbar')) {
-    const lastSub = localStorage.getItem('folio:lastSubject') || 'maths';
-    const here = location.pathname.split('/').pop() || 'index.html';
-    const nav = document.createElement('nav');
-    nav.className = 'tabbar'; nav.setAttribute('aria-label', 'App');
-    nav.innerHTML = `<a href="./" ${here === 'index.html' || here === '' ? 'aria-current="page"' : ''}>${ICON.home}<span>Home</span></a>
-      <a href="subject.html?s=${lastSub}" ${here === 'subject.html' ? 'aria-current="page"' : ''}>${ICON.book}<span>Subjects</span></a>
-      <button type="button" data-search>${ICON.search}<span>Search</span></button>
-      <a href="./#progress">${ICON.chart}<span>Progress</span></a>`;
-    document.body.appendChild(nav);
-    nav.querySelector('[data-search]').addEventListener('click', openSearch);
-  }
-  document.querySelectorAll('[data-open-search]').forEach((e) => e.addEventListener('click', openSearch));
-  window.addEventListener('keydown', (e) => {
-    const typing = /INPUT|TEXTAREA/.test(document.activeElement?.tagName || '');
+  if (!u) return;
+  const act = document.createElement('div');
+  act.className = 'tb-actions';
+  act.innerHTML = `${u.profile?.courses?.length ? `<button class="tb-search" type="button" aria-label="Search topics">${ICON.search}<span>Search</span><kbd>/</kbd></button>` : ''}
+    <div class="acct"><button class="avatar" type="button" aria-haspopup="menu" aria-expanded="false" aria-label="Account">${esc(initials(u.name))}</button>
+    <div class="acct-menu" role="menu" hidden><div class="am-who"><b>${esc(u.name)}</b><span>${esc(u.email)}</span></div>
+    ${u.profile?.courses?.length ? '<a role="menuitem" href="./">Dashboard</a><a role="menuitem" href="./#settings">Subjects &amp; settings</a>' : ''}<button role="menuitem" type="button" data-logout>Log out</button></div></div>`;
+  bar.appendChild(act);
+  act.querySelector('.tb-search')?.addEventListener('click', openSearch);
+  const av = act.querySelector('.avatar'), menu = act.querySelector('.acct-menu');
+  const toggle = (open) => { menu.hidden = !open; av.setAttribute('aria-expanded', String(open)); };
+  av.addEventListener('click', (e) => { e.stopPropagation(); toggle(menu.hidden); });
+  document.addEventListener('click', (e) => { if (!act.contains(e.target)) toggle(false); });
+  menu.querySelector('[data-logout]').addEventListener('click', async () => { await auth.signOut(); location.href = './'; });
+  if (!u.profile?.courses?.length) return;
+  const tab = document.createElement('nav');
+  tab.className = 'tabbar';
+  tab.setAttribute('aria-label', 'App');
+  const here = location.pathname.split('/').pop() || 'index.html';
+  const onHome = here === 'index.html' || here === '';
+  tab.innerHTML = `<a href="./" ${onHome && location.hash !== '#settings' ? 'aria-current="page"' : ''}>${ICON.home}<span>Home</span></a>
+    <button type="button" data-search>${ICON.search}<span>Search</span></button>
+    <a href="./#settings" ${onHome && location.hash === '#settings' ? 'aria-current="page"' : ''}>${ICON.user}<span>Account</span></a>`;
+  document.body.appendChild(tab);
+  document.body.classList.add('has-tabbar');
+  tab.querySelector('[data-search]').addEventListener('click', openSearch);
+  document.addEventListener('keydown', (e) => {
+    const typing = /INPUT|TEXTAREA|SELECT/.test(document.activeElement?.tagName);
     if ((e.key === '/' && !typing) || ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k')) { e.preventDefault(); openSearch(); }
   });
 }
 
 let modal;
 function index() {
-  return TOPICS.map((t) => ({ t, hay: `${t.title} ${t.unit} ${t.subject} ${t.keyPoints.map((p) => p.text).join(' ')} ${t.tip}`.toLowerCase() }));
+  return TOPICS.map((t) => ({ t, hay: `${t.title} ${t.unit} ${t.subject} ${t.keyPoints.map((p) => p.text).join(' ')} ${t.tip} ${t.notesText || ''}`.toLowerCase() }));
 }
 let IDX;
 export function search(q) {
   IDX ||= index();
   const words = q.toLowerCase().split(/\s+/).filter(Boolean);
   if (!words.length) return [];
-  const s = settings();
-  return IDX.map(({ t, hay }) => {
+    return IDX.map(({ t, hay }) => {
     if (!words.every((w) => hay.includes(w))) return null;
     const title = t.title.toLowerCase();
     let score = words.reduce((a, w) => a + (title.includes(w) ? 10 : 0) + (t.unit.toLowerCase().includes(w) ? 3 : 0), 0);
     if (title.startsWith(words[0])) score += 5;
-    if (!visible(t, s)) score -= 20;
-    return { t, score, onBoard: visible(t, s) };
+    const vis = visible(t) && courseFor(t.subject).mine;
+    if (!vis) score -= 20;
+    return { t, score, onBoard: vis };
   }).filter(Boolean).sort((a, b) => b.score - a.score).slice(0, 30);
 }
 function snippet(t, words) {
@@ -76,11 +91,11 @@ export function openSearch() {
     const draw = () => {
       const q = input.value.trim(), words = q.toLowerCase().split(/\s+/).filter(Boolean);
       items = search(q);
-      if (!q) { res.innerHTML = `<div class="sm-empty">${SUBJECTS.map((s) => `<a href="subject.html?s=${s.id}" style="--c:${ACCENT[s.id]}"><i></i>${s.name}</a>`).join('')}</div>`; return; }
+      if (!q) { res.innerHTML = `<div class="sm-empty">${(mySubjects().length ? mySubjects().map((m) => SUBJECTS.find((s) => s.id === m.subject)) : SUBJECTS).map((s) => `<a href="subject.html?s=${s.id}" style="--c:${ACCENT[s.id]}"><i></i>${s.name}</a>`).join('')}</div>`; return; }
       if (!items.length) { res.innerHTML = '<p class="sm-none">No topics match. Try a shorter word.</p>'; return; }
       sel = Math.min(sel, items.length - 1);
       res.innerHTML = items.map(({ t, onBoard }, i) => `<a class="sm-item${i === sel ? ' sel' : ''}${onBoard ? '' : ' off'}" href="${urlFor(t)}" role="option" style="--c:${ACCENT[t.subject]}">
-        <span class="sm-meta"><i></i>${t.subject[0].toUpperCase() + t.subject.slice(1)} · ${esc(t.unit)}${t.scene ? ' · <b>3D</b>' : ''}${onBoard ? '' : ' · not on your board/tier'}</span>
+        <span class="sm-meta"><i></i>${t.subject[0].toUpperCase() + t.subject.slice(1)} · ${esc(t.unit)}${t.scene ? ' · <b>3D</b>' : ''}${onBoard ? '' : ' · not on your course'}</span>
         <span class="sm-title">${esc(t.title)}</span><span class="sm-snip">${esc(snippet(t, words))}</span></a>`).join('');
     };
     input.addEventListener('input', () => { sel = 0; draw(); });

@@ -36,8 +36,8 @@ cat <<'EOT'
     <p>∠APB = 90° (angle in a semicircle), so <span class="tex">\angle PBA = 180^\circ - 90^\circ - 34^\circ = 56^\circ</span> (angles in a triangle add up to 180°).</p>
   </div>
 
-  <h2><span class="n">04</span>Checklist</h2>
-  <ul class="checklist">
+  <h2><span class="n">04</span>Summary</h2>
+  <ul class="summary">
     <li>State the angle at the centre theorem and spot the arrowhead shape.</li>
     <li>Recognise a triangle in a semicircle and use the 90° angle.</li>
     <li>Spot the bow-tie shape for angles in the same segment.</li>

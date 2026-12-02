@@ -1,34 +1,37 @@
-import { TOPICS, BOARDS } from '../data/index.js';
+import { auth } from './auth.js';
+import { BOARDS } from '../data/index.js';
 
-const get = (k, d) => { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : d; } catch { return d; } };
-const set = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} };
-
-export function settings() { return { board: 'all', higher: true, separate: true, ...get('folio:settings', {}) }; }
-export function saveSettings(patch) { const s = { ...settings(), ...patch }; set('folio:settings', s); window.dispatchEvent(new CustomEvent('folio:settings', { detail: s })); return s; }
+/** Options shown in onboarding. Combined Science covers Biology, Chemistry and Physics content (no separate-only points). */
+export const COURSE_OPTIONS = [
+  { id: 'maths', name: 'Maths', desc: 'Number, algebra, ratio, geometry, probability & statistics' },
+  { id: 'biology', name: 'Biology', desc: 'Separate science (triple)' },
+  { id: 'chemistry', name: 'Chemistry', desc: 'Separate science (triple)' },
+  { id: 'physics', name: 'Physics', desc: 'Separate science (triple)' },
+  { id: 'combined', name: 'Combined Science', desc: 'Double award: biology, chemistry & physics' },
+];
+export const SCIENCES = ['biology', 'chemistry', 'physics'];
 export const boardInfo = (id) => BOARDS.find((b) => b.id === id);
-export function tierLabels(s = settings()) {
-  const cie = s.board === 'cie';
-  return cie ? ['Core', 'Extended'] : ['Foundation', 'Higher'];
+export const tierLabels = (board) => (board === 'cie' ? ['Core', 'Extended'] : ['Foundation', 'Higher']);
+export const tierName = (c) => tierLabels(c.board)[c.tier === 'higher' ? 1 : 0];
+export const courseName = (c) => COURSE_OPTIONS.find((o) => o.id === c.subject)?.name;
+
+export const courses = () => auth.current()?.profile?.courses || [];
+/** Course settings that apply to a subject: { board, higher, separate, mine, combined } */
+export function courseFor(subject) {
+  const cs = courses();
+  const c = cs.find((x) => x.subject === subject) || (subject !== 'maths' && cs.find((x) => x.subject === 'combined'));
+  if (!c) return { board: 'all', higher: true, separate: true, mine: false, combined: false };
+  return { board: c.board, higher: c.tier === 'higher', separate: c.subject !== 'combined', mine: true, combined: c.subject === 'combined', course: c };
 }
-export function onBoard(t, s = settings()) { return s.board === 'all' || t.boards.includes(s.board); }
-export function visible(t, s = settings()) {
-  return onBoard(t, s) && (s.higher || !t.higher) && (t.subject === 'maths' || s.separate || !t.separate);
+/** The subjects the user studies, each with its course (Combined Science expands to three). */
+export function mySubjects() {
+  const out = [];
+  for (const c of courses()) {
+    if (c.subject === 'combined') SCIENCES.forEach((s) => out.push({ subject: s, course: c }));
+    else out.push({ subject: c.subject, course: c });
+  }
+  const order = ['maths', 'biology', 'chemistry', 'physics'];
+  return out.sort((a, b) => order.indexOf(a.subject) - order.indexOf(b.subject));
 }
-export function points(t, s = settings()) {
-  return t.keyPoints.map((p, i) => ({ ...p, i })).filter((p) => (s.higher || !p.higher) && (t.subject === 'maths' || s.separate || !p.separate));
-}
-export const ticks = (id) => get('chk:' + id, []);
-export const setTicks = (id, arr) => set('chk:' + id, arr);
-export function progress(t, s = settings()) {
-  const ps = points(t, s), tk = new Set(ticks(t.id));
-  const done = ps.filter((p) => tk.has(p.i)).length;
-  return { done, total: ps.length, pct: ps.length ? done / ps.length : 0 };
-}
-export function subjectProgress(subject, s = settings()) {
-  const list = TOPICS.filter((t) => t.subject === subject && visible(t, s));
-  let done = 0, total = 0, started = 0, complete = 0;
-  for (const t of list) { const p = progress(t, s); done += p.done; total += p.total; if (p.done) started++; if (p.total && p.done === p.total) complete++; }
-  return { topics: list.length, done, total, pct: total ? done / total : 0, started, complete };
-}
-export const last = () => get('folio:last', null);
-export const setLast = (v) => set('folio:last', { ...v, at: Date.now() });
+export const onBoard = (t, s = courseFor(t.subject)) => s.board === 'all' || t.boards.includes(s.board);
+export const visible = (t, s = courseFor(t.subject)) => onBoard(t, s) && (s.higher || !t.higher) && (t.subject === 'maths' || s.separate || !t.separate);

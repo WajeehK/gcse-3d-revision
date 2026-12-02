@@ -48,8 +48,8 @@ cat <<'EOT'
     <p><span class="tex">\text{real size} = \dfrac{25\ \text{mm}}{1000} = 0.025\ \text{mm} = 25\ \mu\text{m}</span></p>
   </div>
 
-  <h2><span class="n">04</span>Checklist</h2>
-  <ul class="checklist">
+  <h2><span class="n">04</span>Summary</h2>
+  <ul class="summary">
     <li>Label the nucleus, cell membrane, cytoplasm, mitochondria and ribosomes on a diagram.</li>
     <li>Give the function of each part.</li>
     <li>Name three structures found in plant cells but not animal cells.</li>

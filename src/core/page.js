@@ -1,7 +1,6 @@
 import '../style.css';
 import { initShell } from './shell.js';
-import { ticks, setTicks, setLast } from './store.js';
-import { TOPIC } from '../data/index.js';
+import { auth } from './auth.js';
 
 export function renderTex(root = document) {
   const tex = root.querySelectorAll('.tex:not([data-done])');
@@ -11,28 +10,12 @@ export function renderTex(root = document) {
   });
 }
 
-/** Tick-off checklist. Each li may carry data-i (key-point index); default is its position. */
-export function bindChecklist(id, root = document, onChange) {
-  const saved = new Set(ticks(id));
-  root.querySelectorAll('.checklist li').forEach((li, n) => {
-    const i = li.dataset.i != null ? +li.dataset.i : n;
-    li.classList.toggle('done', saved.has(i));
-    li.addEventListener('click', () => {
-      li.classList.toggle('done');
-      li.classList.contains('done') ? saved.add(i) : saved.delete(i);
-      setTicks(id, [...saved]);
-      onChange?.();
-    });
-  });
-}
-
-export function initPage() {
+/** Every page except the home/app screen requires a signed-in, onboarded user. */
+export function initPage({ gate = true } = {}) {
+  if (gate) {
+    const u = auth.current();
+    if (!u || !u.profile?.courses?.length) { location.replace('./'); throw new Error('redirecting to sign in'); }
+  }
   initShell();
   renderTex();
-  const id = document.body.dataset.topic;
-  if (id) {
-    bindChecklist(id);
-    const t = TOPIC[id];
-    if (t) { setLast({ id, title: t.title, subject: t.subject, url: location.pathname.split('/').pop() }); localStorage.setItem('folio:lastSubject', t.subject); }
-  }
 }
