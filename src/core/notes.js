@@ -23,8 +23,9 @@ const inline = (s) => esc(s)
 export function renderNotes(src, { figs = {}, course, tierWord = 'Higher' } = {}) {
   TW = tierWord;
   const out = [], mistakes = [];
-  let list = null, dl = null, para = [], ex = null, sec = 0;
+  let list = null, dl = null, para = [], ex = null, sec = 0, tbl = null;
   const flush = () => {
+    if (tbl) { const [hd, ...rows] = tbl; (ex || out).push(`<div class="tbl"><table><thead><tr>${hd.map((c) => `<th>${inline(c)}</th>`).join('')}</tr></thead><tbody>${rows.map((r) => `<tr>${r.map((c) => `<td>${inline(c)}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`); tbl = null; }
     if (para.length) { (ex || out).push(`<p>${inline(para.join(' '))}</p>`); para = []; }
     if (list) { (ex || out).push(`<${list.tag}>${list.items.join('')}</${list.tag}>`); list = null; }
     if (dl) { out.push(`<dl class="defs">${dl.join('')}</dl>`); dl = null; }
@@ -43,6 +44,8 @@ export function renderNotes(src, { figs = {}, course, tierWord = 'Higher' } = {}
     if (line.startsWith('> ')) { flush(); (ex || out).push(`<blockquote class="quote">${inline(line.slice(2))}</blockquote>`); continue; }
     if (s && course && !course.separate) continue;
     if (!line) { flush(); continue; }
+    if (line.startsWith('| ')) { const cells = line.replace(/^\|\s*|\s*\|$/g, '').split(/\s*\|\s*/); if (!tbl) { flush(); tbl = []; } tbl.push(cells); continue; }
+    if (tbl) flush();
     if (line === '!end') { flush(); out.push(`<div class="ex"><p class="ex-h"><span>Worked example</span>${inline(ex.title)}</p>${ex.join('')}</div>`); ex = null; continue; }
     if (line.startsWith('!ex ')) { flush(); ex = []; ex.title = line.slice(4); continue; }
     if (ex && /^(Q|A):/.test(line)) { flush(); ex.push(`<p class="ex-${line[0].toLowerCase()}"><b>${line[0] === 'Q' ? 'Question' : 'Answer'}</b> ${inline(line.slice(2).trim())}</p>`); continue; }

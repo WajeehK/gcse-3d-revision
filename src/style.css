@@ -909,3 +909,8 @@ p.flagged { padding-left: 12px; border-left: 2px solid var(--accent-soft); }
 .notes pre.code { font: 400 13.5px/1.6 var(--mono); background: #f4f1ea; border: 1px solid #e4dfd3; border-radius: 10px; padding: 12px 14px; overflow-x: auto; margin: 14px 0; color: var(--ink); white-space: pre; }
 .notes code { font: 400 .88em var(--mono); background: #f1ede4; padding: 1px 5px; border-radius: 4px; }
 .notes blockquote.quote { margin: 14px 0; padding: 4px 0 4px 16px; border-left: 3px solid var(--accent); font: italic 400 17px/1.6 var(--serif); color: var(--ink-2); }
+.notes .tbl { overflow-x: auto; margin: 14px 0; }
+.notes .tbl table { border-collapse: collapse; font-size: 14px; min-width: 100%; background: #fff; border: 1px solid #e4dfd3; border-radius: 10px; }
+.notes .tbl th { font: 600 11px var(--mono); letter-spacing: .04em; text-transform: uppercase; color: var(--ink-2); background: #f4f1ea; text-align: left; padding: 8px 10px; white-space: nowrap; }
+.notes .tbl td { padding: 7px 10px; border-top: 1px solid #eee9de; vertical-align: top; }
+@media (max-width: 520px) { .eqn .katex { font-size: 0.9em; } .eqn { padding: 6px 12px; } }
