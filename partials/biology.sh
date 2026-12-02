@@ -4,7 +4,7 @@ cat <<'EOT'
 <title>The animal cell · Biology · Folio</title>
 <meta name="description" content="Interactive 3D GCSE/IGCSE biology: explore the parts of an animal cell and what they do.">
 </head>
-<body class="s-biology">
+<body class="s-biology" data-topic="b-animal-cell">
 EOT
 topbar biology Biology "The animal cell"
 cat <<'EOT'

@@ -4,7 +4,7 @@ cat <<'EOT'
 <title>Energy transfers · Physics · Folio</title>
 <meta name="description" content="Interactive 3D GCSE/IGCSE physics: gravitational potential and kinetic energy on a track.">
 </head>
-<body class="s-physics">
+<body class="s-physics" data-topic="p-energy-transfers">
 EOT
 topbar physics Physics "Energy transfers"
 cat <<'EOT'

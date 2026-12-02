@@ -1,0 +1,290 @@
+const r = String.raw;
+// [id, title, boards('' = all), flags(h=higher/extended only), keyPoints, equations, tip, scene]
+export default { id: 'maths', name: 'Maths', units: [
+['Number', [
+['m-place-value', 'Place value, ordering & negative numbers', '', '', [
+  'Order integers, decimals and negatives using a number line; −7 is less than −2.',
+  'Multiplying or dividing two numbers with the same sign gives a positive; different signs give a negative.',
+  'Use BIDMAS: brackets, indices, division/multiplication, addition/subtraction (left to right).',
+  'Multiplying by 10, 100, 1000 moves digits left; it does not "add a zero" to decimals.'],
+  [r`(-a)\times(-b) = ab`], 'Subtracting a negative is adding: 5 − (−3) = 8.'],
+['m-fdp', 'Fractions, decimals & percentages', '', '', [
+  'To add or subtract fractions, use a common denominator first.',
+  'To divide by a fraction, multiply by its reciprocal (keep, change, flip).',
+  'Convert: fraction → decimal by dividing; decimal → percentage by ×100.',
+  'Find a percentage of an amount with a multiplier: 35% of x = 0.35x.',
+  'Convert mixed numbers to improper fractions before multiplying or dividing.'],
+  [r`\frac{a}{b}\div\frac{c}{d} = \frac{a}{b}\times\frac{d}{c}`], 'Never add denominators: ½ + ⅓ = ⁵⁄₆, not ²⁄₅.'],
+['m-factors', 'Factors, multiples & primes', '', '', [
+  'A prime has exactly two factors: 1 and itself (1 is not prime).',
+  'Write any integer as a product of prime factors using a factor tree, e.g. 360 = 2³ × 3² × 5.',
+  'HCF: multiply the primes common to both. LCM: multiply the highest power of every prime.',
+  'A Venn diagram of prime factors makes HCF (overlap) and LCM (everything) quick.'],
+  [], 'Give products of primes in index form when asked, and check by multiplying back.'],
+['m-indices', 'Powers, roots & indices', '', '', [
+  'Index laws: multiply → add powers; divide → subtract powers; power of a power → multiply.',
+  'Any non-zero number to the power 0 is 1.',
+  'H|Negative powers mean reciprocals: a⁻ⁿ = 1/aⁿ.',
+  'H|Fractional powers mean roots: a^(1/n) is the nth root; a^(m/n) = (ⁿ√a)ᵐ.'],
+  [r`a^m\times a^n = a^{m+n}`, r`(a^m)^n = a^{mn}`, r`a^{-n} = \frac{1}{a^n}`, r`a^{\frac{m}{n}} = \left(\sqrt[n]{a}\right)^m`], 'Do the root first with fractional indices: 8^(2/3) = 2² = 4.'],
+['m-standard-form', 'Standard form', '', '', [
+  'Standard form is A × 10ⁿ with 1 ≤ A < 10 and n an integer.',
+  'Large numbers have positive n; small numbers (less than 1) have negative n.',
+  'Multiply: multiply the A values and add the powers; then re-adjust A into range.',
+  'To add or subtract, convert to ordinary numbers (or the same power) first.'],
+  [r`(a\times10^m)(b\times10^n) = ab\times10^{m+n}`], '34 × 10⁵ is not standard form; it is 3.4 × 10⁶.'],
+['m-surds', 'Surds', '', 'h', [
+  'A surd is an irrational root such as √2; leave answers in surd form for exact values.',
+  'Simplify by taking out square factors: √72 = √36 × √2 = 6√2.',
+  'Expand brackets with surds like algebra: √a × √a = a.',
+  'Rationalise a denominator: multiply top and bottom by √b, or by the conjugate for a ± √b.'],
+  [r`\sqrt{ab} = \sqrt a\sqrt b`, r`\frac{1}{\sqrt b} = \frac{\sqrt b}{b}`, r`\frac{1}{a+\sqrt b} = \frac{a-\sqrt b}{a^2-b}`], '√a + √b is not √(a + b).'],
+['m-rounding', 'Rounding, estimation & bounds', '', '', [
+  'Round to decimal places or significant figures; the first non-zero digit is the 1st s.f.',
+  'Estimate by rounding every number to 1 significant figure.',
+  'An error interval such as 6.5 ≤ x < 7.5 shows the limits of a rounded value.',
+  'H|For calculations with bounds, choose the bounds that make the answer biggest or smallest (e.g. max ÷ min).'],
+  [], 'For a maximum of a ÷ b use upper bound of a ÷ lower bound of b.'],
+['m-recurring', 'Recurring decimals', '', 'h', [
+  'Every recurring decimal is rational and can be written as a fraction.',
+  'Let x = the decimal, multiply by 10ⁿ (n = length of the repeating block) and subtract to remove the recurring part.',
+  'A fraction in its simplest form terminates only if the denominator has prime factors of 2 and/or 5 only.'],
+  [r`x = 0.\dot{4}\dot{5} \Rightarrow 100x - x = 45 \Rightarrow x = \tfrac{45}{99} = \tfrac{5}{11}`], 'Always show the subtraction step; it is the method mark.'],
+['m-sets', 'Sets & set notation', 'IC', '', [
+  'ξ is the universal set; ∈ means "is an element of"; n(A) is the number of elements in A.',
+  'A ∩ B (intersection) is in both; A ∪ B (union) is in either or both; A′ is not in A.',
+  'Shade Venn diagrams carefully and fill in the overlap first when given totals.'],
+  [r`n(A\cup B) = n(A) + n(B) - n(A\cap B)`], 'Don\'t forget elements outside both circles but inside ξ.'],
+]],
+['Algebra', [
+['m-expressions', 'Expressions, expanding & simplifying', '', '', [
+  'Collect like terms: only terms with exactly the same letters and powers combine.',
+  'Expand single brackets by multiplying every term inside.',
+  'Expand double brackets with FOIL or a grid, then simplify.',
+  'H|Expand triple brackets by expanding two first, then multiplying by the third.'],
+  [r`(a+b)^2 = a^2 + 2ab + b^2`, r`(a+b)(a-b) = a^2 - b^2`], '(x + 3)² is not x² + 9.'],
+['m-factorising', 'Factorising', '', '', [
+  'Take out the highest common factor first: 6x² + 9x = 3x(2x + 3).',
+  'Factorise x² + bx + c by finding two numbers that multiply to c and add to b.',
+  'Difference of two squares: a² − b² = (a + b)(a − b).',
+  'H|For ax² + bx + c, find two numbers that multiply to ac and add to b, then split the middle term.'],
+  [r`x^2 - 9 = (x+3)(x-3)`], 'Expand your answer to check it.'],
+['m-linear-equations', 'Linear equations', '', '', [
+  'Do the same operation to both sides to keep the equation balanced.',
+  'Expand brackets and collect the unknown on one side.',
+  'Multiply through by the denominator to clear fractions.',
+  'Form equations from words or diagrams (e.g. angles, perimeter), then solve.'],
+  [], 'Check by substituting your answer back in.'],
+['m-formulae', 'Formulae & rearranging', '', '', [
+  'Substitute values carefully, using brackets around negatives.',
+  'Rearrange by using inverse operations in reverse order.',
+  'H|If the subject appears twice, collect those terms together and factorise it out.',
+  'Know the difference: expression, equation, formula and identity (≡).'],
+  [r`v = u + at \Rightarrow t = \frac{v-u}{a}`], 'With −3², square first: −3² = −9 but (−3)² = 9.'],
+['m-sequences', 'Sequences & nth term', '', '', [
+  'Linear sequence nth term: dn + (first term − d), where d is the common difference.',
+  'Recognise square, cube, triangular, Fibonacci-type and geometric sequences.',
+  'To test if a number is in a sequence, set the nth term equal to it; n must be a positive integer.',
+  'H|Quadratic nth term: halve the second difference to get the n² coefficient, then subtract and find the linear part.'],
+  [r`u_n = a + (n-1)d`], 'The nth term of 5, 8, 11 is 3n + 2, not n + 3.'],
+['m-linear-graphs', 'Straight-line graphs', '', '', [
+  'y = mx + c: m is the gradient, c is the y-intercept.',
+  'Gradient = change in y ÷ change in x between two points.',
+  'Parallel lines have the same gradient.',
+  'H|Perpendicular gradients multiply to −1 (negative reciprocal).',
+  'Find the equation through two points: find m, then substitute a point to find c.'],
+  [r`m = \frac{y_2 - y_1}{x_2 - x_1}`, r`y - y_1 = m(x - x_1)`, r`m_1 m_2 = -1`], 'Rearrange to y = … before reading off the gradient.'],
+['m-graphs', 'Quadratic, cubic & reciprocal graphs', '', '', [
+  'Quadratic graphs are U-shaped (∩ if the x² term is negative) and symmetrical.',
+  'Roots are where the graph crosses the x-axis; the y-intercept is the constant term.',
+  'Recognise cubic (y = x³), reciprocal (y = 1/x) and exponential (y = kˣ, Higher) shapes.',
+  'H|Find the turning point by completing the square: y = (x + p)² + q has turning point (−p, q).'],
+  [], 'Plot smooth curves, not straight segments, and use a table of values.'],
+['m-quadratics', 'Solving quadratic equations', '', '', [
+  'Rearrange to = 0, then factorise and set each bracket to zero.',
+  'H|Use the quadratic formula when it will not factorise; give answers to the required accuracy.',
+  'H|Completing the square: x² + bx + c = (x + b/2)² − (b/2)² + c.',
+  'H|The discriminant b² − 4ac tells you the number of real roots (>0 two, =0 one, <0 none).'],
+  [r`x = \frac{-b \pm \sqrt{b^2 - 4ac}}{2a}`], 'Put the whole −b ± √… over 2a.'],
+['m-simultaneous', 'Simultaneous equations', '', '', [
+  'Eliminate one variable by adding or subtracting equations (match coefficients first).',
+  'Or substitute one equation into the other.',
+  'The solution is where the two graphs intersect.',
+  'H|With one linear and one quadratic, substitute the linear into the quadratic and solve; you get up to two pairs.'],
+  [], 'Find both x and y, and pair them correctly.'],
+['m-inequalities', 'Inequalities', '', '', [
+  'Solve like equations, but flip the sign when multiplying or dividing by a negative.',
+  'On a number line, use an open circle for < or > and a filled circle for ≤ or ≥.',
+  'List integer solutions carefully: −2 < n ≤ 3 gives −1, 0, 1, 2, 3.',
+  'H|Show regions on graphs (dashed line for strict inequalities) and solve quadratic inequalities with a sketch.'],
+  [], 'For x² < 9 the answer is −3 < x < 3, not just x < 3.'],
+['m-functions', 'Functions: composite & inverse', '', 'h', [
+  'f(x) notation: substitute the input into the rule.',
+  'fg(x) means do g first, then f.',
+  'Find f⁻¹(x) by writing y = f(x), swapping x and y, and rearranging for y.'],
+  [r`fg(x) = f(g(x))`], 'fg(x) is not f(x) × g(x).'],
+['m-graph-transformations', 'Transformations of graphs', 'AEOWIC', 'h', [
+  'y = f(x) + a moves the graph up by a; y = f(x + a) moves it left by a.',
+  'y = −f(x) reflects in the x-axis; y = f(−x) reflects in the y-axis.',
+  'Inside the bracket changes x the "opposite" way to what you expect.'],
+  [], 'f(x − 3) moves right, not left.'],
+['m-real-graphs', 'Real-life graphs, gradients & area', '', '', [
+  'Distance–time: gradient = speed. Velocity–time: gradient = acceleration, area = distance.',
+  'H|Estimate the gradient of a curve by drawing a tangent.',
+  'H|Estimate area under a curve by splitting into trapezia.',
+  'Interpret conversion graphs and the meaning of intercepts in context.'],
+  [r`\text{speed}=\frac{\text{distance}}{\text{time}}`], 'Give units for rates, e.g. m/s².'],
+['m-proof', 'Algebraic proof', 'AEOWI', 'h', [
+  'Use 2n for an even number and 2n + 1 for an odd number.',
+  'Show something is a multiple of k by writing it as k × (integer).',
+  'A counter-example disproves a statement; examples alone never prove one.'],
+  [], 'Finish with a concluding sentence linking back to the statement.'],
+['m-iteration', 'Iteration', 'AEOW', 'h', [
+  'Use xₙ₊₁ = g(xₙ) repeatedly with your calculator (use the ANS key).',
+  'A change of sign of f(x) between a and b shows a root lies between them.',
+  'Rearrange an equation into the form x = g(x) to create an iterative formula.'],
+  [], 'Keep full calculator accuracy until the final answer.'],
+['m-calculus', 'Differentiation', 'IC', 'h', [
+  'Differentiate axⁿ to get naxⁿ⁻¹; the derivative gives the gradient function.',
+  'At a turning point dy/dx = 0; use the second derivative or a sketch to classify it.',
+  'Use calculus for kinematics: v = ds/dt and a = dv/dt.'],
+  [r`\frac{d}{dx}\left(ax^n\right) = nax^{n-1}`], 'The derivative of a constant is 0.'],
+['m-circle-equation', 'Equation of a circle', 'AEOW', 'h', [
+  'A circle with centre the origin and radius r is x² + y² = r².',
+  'The tangent at a point is perpendicular to the radius at that point.',
+  'Find the tangent equation using the negative reciprocal of the radius gradient.'],
+  [r`x^2 + y^2 = r^2`], 'r² not r: x² + y² = 25 has radius 5.'],
+]],
+['Ratio, proportion & rates', [
+['m-ratio', 'Ratio', '', '', [
+  'Simplify ratios by dividing all parts by the HCF; use the same units first.',
+  'Share in a ratio: total the parts, find one part, then multiply.',
+  'Convert between ratios and fractions: in 2 : 3, the first share is ⅖ of the total.',
+  'Use best-buy comparisons by finding the cost per unit.'],
+  [], 'Check your shares add up to the original total.'],
+['m-proportion', 'Direct & inverse proportion', '', '', [
+  'Direct proportion: y = kx; the graph is a straight line through the origin.',
+  'Inverse proportion: y = k/x; as one doubles the other halves.',
+  'H|For y ∝ x² or y ∝ 1/√x, write the equation with k, find k from given values, then use it.'],
+  [r`y = kx`, r`y = \frac{k}{x}`], 'Find k first and write the full formula before answering.'],
+['m-percentages', 'Percentage change, interest & growth', '', '', [
+  'Use a multiplier: increase 15% → ×1.15; decrease 15% → ×0.85.',
+  'Percentage change = change ÷ original × 100.',
+  'Compound interest and depreciation: amount = original × multiplierⁿ.',
+  'Reverse percentages: divide by the multiplier to find the original.'],
+  [r`A = P\left(1 + \frac{r}{100}\right)^n`], 'For reverse percentages never take 20% off the new price; divide by 1.2.'],
+['m-compound-measures', 'Speed, density & pressure', '', '', [
+  'Speed = distance ÷ time; density = mass ÷ volume; pressure = force ÷ area.',
+  'Use formula triangles but check units (e.g. km/h vs m/s: ÷3.6).',
+  'Convert area and volume units carefully: 1 m² = 10 000 cm², 1 m³ = 1 000 000 cm³.'],
+  [r`\rho = \frac{m}{V}`, r`P = \frac{F}{A}`], 'Convert minutes to hours as a fraction: 45 min = 0.75 h, not 0.45 h.'],
+]],
+['Geometry & measures', [
+['m-angles', 'Angles, parallel lines & polygons', '', '', [
+  'Angles on a straight line add to 180°, around a point 360°, in a triangle 180°.',
+  'Parallel lines: alternate angles are equal, corresponding angles are equal, co-interior add to 180°.',
+  'Interior angles of an n-sided polygon add to (n − 2) × 180°.',
+  'Exterior angles of any polygon add to 360°; for a regular polygon each is 360° ÷ n.'],
+  [r`\text{interior sum} = (n-2)\times180^\circ`], 'Always state reasons using correct terms (e.g. "alternate angles are equal").'],
+['m-shapes', 'Properties of shapes, congruence & similarity', '', '', [
+  'Know the properties of triangles and quadrilaterals (sides, angles, diagonals, symmetry).',
+  'Congruent triangles: SSS, SAS, ASA (or AAS), RHS.',
+  'Similar shapes have equal angles and sides in the same ratio (scale factor k).',
+  'H|Area scale factor is k² and volume scale factor is k³.'],
+  [], 'AAA proves similarity, not congruence.'],
+['m-constructions', 'Constructions, loci & bearings', '', '', [
+  'Construct perpendicular bisectors and angle bisectors with compasses; leave the arcs.',
+  'Locus of points a fixed distance from a point is a circle; from a line it is a "sausage" shape.',
+  'Bearings are measured clockwise from north and written with three figures (e.g. 045°).',
+  'Back bearings differ by 180°.'],
+  [], 'Don\'t rub out construction arcs; they earn the marks.'],
+['m-transformations', 'Transformations', '', '', [
+  'Describe fully: rotation (angle, direction, centre), reflection (mirror line), translation (column vector), enlargement (scale factor, centre).',
+  'Enlargement with a fractional scale factor makes the shape smaller.',
+  'H|A negative scale factor enlarges through the centre to the other side, upside down.'],
+  [], 'Give only one transformation when asked for "a single transformation".'],
+['m-area', 'Perimeter, area & circles', '', '', [
+  'Area: rectangle = lw, triangle = ½bh, parallelogram = bh, trapezium = ½(a + b)h.',
+  'Circle: circumference = πd, area = πr².',
+  'Arc length = (θ/360) × 2πr; sector area = (θ/360) × πr².',
+  'Split compound shapes into simpler parts.'],
+  [r`A = \pi r^2`, r`C = 2\pi r`, r`A_{\text{trap}} = \tfrac12(a+b)h`], 'Use the radius, not the diameter, in πr².'],
+['m-volume', 'Volume & surface area', '', '', [
+  'Volume of a prism = area of cross-section × length; cylinder = πr²h.',
+  'Surface area = total area of all faces (use a net).',
+  'Cone, sphere and pyramid formulae are usually given: V(pyramid) = ⅓ × base × height.',
+  'Convert units of volume carefully, e.g. 1 litre = 1000 cm³.'],
+  [r`V_{\text{cyl}} = \pi r^2 h`, r`V_{\text{sphere}} = \tfrac43\pi r^3`, r`V_{\text{cone}} = \tfrac13\pi r^2 h`], 'Curved surface area of a cylinder is 2πrh; add the two ends for the total.'],
+['m-pythagoras-trig', 'Pythagoras & right-angled trigonometry', '', '', [
+  'Pythagoras: a² + b² = c² where c is the hypotenuse (opposite the right angle).',
+  'SOH CAH TOA links sides and angles in right-angled triangles.',
+  'Use inverse trig (sin⁻¹ etc.) to find angles.',
+  'Know exact values of sin, cos and tan for 0°, 30°, 45°, 60° and 90°.'],
+  [r`a^2 + b^2 = c^2`, r`\sin\theta = \frac{O}{H},\ \cos\theta = \frac{A}{H},\ \tan\theta = \frac{O}{A}`], 'Check your calculator is in degrees.'],
+['m-trig-advanced', 'Sine rule, cosine rule & 3D trigonometry', '', 'h', [
+  'Sine rule for any triangle when you know a side and its opposite angle.',
+  'Cosine rule when you have two sides and the included angle, or all three sides.',
+  'Area of any triangle = ½ab sin C.',
+  'In 3D problems, find a right-angled triangle inside the shape and use Pythagoras/trig.'],
+  [r`\frac{a}{\sin A} = \frac{b}{\sin B} = \frac{c}{\sin C}`, r`a^2 = b^2 + c^2 - 2bc\cos A`, r`\text{Area} = \tfrac12 ab\sin C`], 'The sine rule can give an ambiguous (obtuse) angle; check the diagram.'],
+['m-trig-graphs', 'Trigonometric graphs', '', 'h', [
+  'y = sin x and y = cos x repeat every 360° and range from −1 to 1.',
+  'y = tan x repeats every 180° and has asymptotes at 90°, 270°…',
+  'Use symmetry of the graphs to find all solutions in a range.'],
+  [], 'sin x = 0.5 has two solutions between 0° and 360°: 30° and 150°.'],
+['m-circle-theorems', 'Circle theorems', '', 'h', [
+  'State the angle at the centre theorem and spot the arrowhead shape.',
+  'Recognise a triangle in a semicircle and use the 90° angle.',
+  'Spot the bow-tie shape for angles in the same segment.',
+  'Write a correct reason in words for every step.',
+  'Combine circle theorems with other angle facts, such as isosceles triangles made by radii.'],
+  [r`\angle AOB = 2\times\angle APB`], 'Other theorems to know: opposite angles in a cyclic quadrilateral sum to 180°, tangent ⟂ radius, alternate segment theorem.', 'maths.html'],
+['m-vectors', 'Vectors', '', '', [
+  'A vector has magnitude and direction; write it as a column vector or bold/underlined letter.',
+  'Add vectors nose-to-tail; a − b = a + (−b).',
+  'H|Parallel vectors are scalar multiples of each other; use this to prove points are collinear.',
+  'H|Magnitude of (x, y) is √(x² + y²).'],
+  [r`\left|\begin{pmatrix}x\\y\end{pmatrix}\right| = \sqrt{x^2+y^2}`], 'Go along a route of known vectors, e.g. AB = AO + OB.'],
+]],
+['Probability', [
+['m-probability', 'Probability basics', '', '', [
+  'Probabilities lie from 0 (impossible) to 1 (certain); P(not A) = 1 − P(A).',
+  'Probabilities of all mutually exclusive outcomes add to 1.',
+  'Relative frequency = frequency ÷ number of trials; more trials give a better estimate.',
+  'Expected number = probability × number of trials.',
+  'Use sample space diagrams for two events (e.g. two dice).'],
+  [r`P(A') = 1 - P(A)`], 'Give probabilities as fractions, decimals or percentages, never as "1 in 4" or 1:4.'],
+['m-combined-probability', 'Tree diagrams, Venn diagrams & conditional probability', '', '', [
+  'Multiply along branches (AND); add the results of different routes (OR).',
+  'Independent events: P(A and B) = P(A) × P(B).',
+  'H|Without replacement, the second-branch probabilities change.',
+  'H|Conditional probability: P(A | B) = P(A ∩ B) ÷ P(B); read it from Venn diagrams or two-way tables.'],
+  [r`P(A\cap B) = P(A)\,P(B)\ \text{(independent)}`, r`P(A\mid B) = \frac{P(A\cap B)}{P(B)}`], 'Check each set of branches adds to 1.'],
+]],
+['Statistics', [
+['m-averages', 'Averages & spread', '', '', [
+  'Mean = total ÷ number of values; median = middle value; mode = most common.',
+  'Range = largest − smallest; it measures spread (consistency).',
+  'From a frequency table, mean = Σfx ÷ Σf; for grouped data use midpoints (an estimate).',
+  'Compare data sets using an average and a measure of spread, in context.'],
+  [r`\bar x = \frac{\sum fx}{\sum f}`], 'For grouped data say "estimate" because midpoints are used.'],
+['m-charts', 'Charts, scatter graphs & time series', '', '', [
+  'Pie chart angle = frequency ÷ total × 360°.',
+  'Scatter graphs show correlation (positive, negative, none); draw a line of best fit.',
+  'Correlation does not prove causation; avoid extrapolating outside the data.',
+  'Frequency polygons plot frequency against class midpoints.'],
+  [], 'A line of best fit does not have to pass through the origin.'],
+['m-cumulative-frequency', 'Cumulative frequency, box plots & histograms', '', 'h', [
+  'Plot cumulative frequency at the upper class boundary; read median and quartiles.',
+  'Interquartile range = upper quartile − lower quartile.',
+  'Box plots show minimum, LQ, median, UQ and maximum.',
+  'Histograms: frequency density = frequency ÷ class width; area represents frequency.'],
+  [r`\text{frequency density} = \frac{\text{frequency}}{\text{class width}}`], 'In a histogram the bar height is frequency density, not frequency.'],
+['m-sampling', 'Sampling & data collection', 'AEOW', '', [
+  'A sample should be random and large enough to represent the population.',
+  'Bias comes from unrepresentative samples or leading questions.',
+  'Capture–recapture: N ≈ (first sample × second sample) ÷ number recaptured.',
+  'Stratified sampling takes each group in proportion to its size.'],
+  [r`N \approx \frac{n_1 n_2}{m}`], 'Questionnaire questions need non-overlapping response boxes that cover every option.'],
+]],
+]};

@@ -4,7 +4,7 @@ cat <<'EOT'
 <title>Circle theorems · Maths · Folio</title>
 <meta name="description" content="Interactive GCSE/IGCSE circle theorems with draggable points and live angles.">
 </head>
-<body class="s-maths">
+<body class="s-maths" data-topic="m-circle-theorems">
 EOT
 topbar maths Maths "Circle theorems"
 cat <<'EOT'

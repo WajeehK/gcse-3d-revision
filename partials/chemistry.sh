@@ -4,7 +4,7 @@ cat <<'EOT'
 <title>Atomic structure &amp; ionic bonding · Chemistry · Folio</title>
 <meta name="description" content="Interactive 3D GCSE/IGCSE chemistry: Bohr models of sodium and chlorine forming Na+ and Cl- ions.">
 </head>
-<body class="s-chemistry">
+<body class="s-chemistry" data-topic="c-ionic-bonding">
 EOT
 topbar chemistry Chemistry "Atomic structure &amp; ionic bonding"
 cat <<'EOT'
