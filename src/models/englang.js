@@ -52,7 +52,7 @@ M['el-evaluation'] = explorer({
 
 const SUMPTS = [['The town is blackened by smoke and ash', 1, 8], ['Chimneys pour out smoke without stopping', 1, 6], ['The canal is black', 1, 4], ['Factory dye pollutes the river', 1, 5], ['Dickens compares the town to a painted face', 0, 8], ['The buildings shake with constant noise', 1, 6], ['Work is repetitive and monotonous', 1, 5], ['The steam engine is like an elephant', 0, 7], ['The novel was published in 1854', 0, 6]];
 M['el-summary'] = {
-  title: 'Summary: choose the relevant points · focus: how the town affects its environment and people', view: [600, 400], static: true,
+  title: 'Summary: how does the town affect its environment and people?', view: [600, 400], static: true,
   init: (S) => { S.st.on = SUMPTS.map(() => false); }, act: (S, a) => { S.st.on[+a] = !S.st.on[+a]; }, acts: SUMPTS.map((_, i) => String(i)),
   html: (S) => {
     const on = S.st.on || [], words = SUMPTS.reduce((a, p, i) => a + (on[i] ? p[2] : 0), 0), good = SUMPTS.filter((p, i) => on[i] && p[1]).length, bad = SUMPTS.filter((p, i) => on[i] && !p[1]).length, tot = SUMPTS.filter((p) => p[1]).length;
@@ -119,7 +119,7 @@ M['el-forms'] = {
     const L = { letter: [[150, 40, 100, 8], [150, 54, 70, 8], [36, 84, 90, 8], [36, 112, 110, 9, 1], [36, 136, 218, 6], [36, 148, 218, 6], [36, 160, 180, 6], [36, 184, 218, 6], [36, 196, 218, 6], [36, 208, 150, 6], [36, 300, 100, 9, 1]], article: [[36, 40, 218, 18, 1], [36, 68, 200, 8], [36, 92, 218, 6], [36, 104, 218, 6], [36, 116, 180, 6], [36, 138, 120, 10, 1], [36, 158, 218, 6], [36, 170, 218, 6], [36, 192, 218, 24, 2], [36, 228, 218, 6]], speech: [[36, 40, 150, 10, 1], [36, 64, 218, 6], [36, 76, 200, 6], [36, 98, 218, 6], [36, 110, 218, 6], [36, 132, 218, 6], [36, 144, 160, 6], [36, 300, 140, 10, 1]], leaflet: [[36, 40, 218, 18, 1], [36, 72, 120, 10, 1], [48, 90, 180, 6], [48, 102, 180, 6], [48, 114, 160, 6], [36, 138, 120, 10, 1], [48, 156, 180, 6], [48, 168, 150, 6], [36, 300, 218, 22, 2]], report: [[36, 40, 160, 14, 1], [36, 62, 100, 7], [36, 74, 100, 7], [36, 98, 110, 10, 1], [36, 114, 218, 6], [36, 138, 110, 10, 1], [36, 154, 218, 6], [36, 166, 200, 6], [36, 190, 130, 10, 1], [48, 206, 180, 6], [48, 218, 180, 6]], review: [[36, 40, 200, 16, 1], [36, 64, 90, 10, 2], [36, 88, 218, 6], [36, 100, 218, 6], [36, 122, 218, 6], [36, 134, 200, 6], [36, 156, 218, 6], [36, 300, 150, 12, 1]] }[v.f];
     L.forEach(([x, y, w, h, k]) => (s += fill(x, y, w, h, k === 1 ? PURPLE : k === 2 ? '#e6e0f8' : '#d8dbe2', 3)));
     s += txt(145, 360, n + ' layout', 11, INK3);
-    return s + panelCard(290, 24, 296, n + ' conventions', conv.map((c) => '✓ ' + c), { size: 12 }) + panelCard(290, 210, 296, 'Register', ['for ' + aw, ...wrap(reg, 40)], { hi: 0, size: 12 });
+    return s + panelCard(290, 24, 296, n + ' conventions', conv.flatMap((c) => wrap(c, 38).map((l, j) => (j ? '   ' : '✓ ') + l)), { size: 12 }) + panelCard(290, 232, 296, 'Register', [...wrap('for ' + aw, 40), ...wrap(reg, 40)], { hi: 0, size: 12 });
   },
 };
 
@@ -138,9 +138,9 @@ M['el-spoken'] = {
     const words = Math.round(v.m * v.w), secs = v.m * 60;
     const parts = [['Hook', 0.1, ORANGE], ['Point 1', 0.25, PURPLE], ['Point 2', 0.25, BLUE], ['Point 3', 0.25, GREEN], ['Conclusion', 0.15, PINK]];
     let s = txt(40, 40, `about ${words} words of script`, 20, INK, 'start', 700) + txt(40, 66, `${v.m} minutes at ${v.w} words per minute`, 12, INK2, 'start');
-    let x = 40; parts.forEach(([n, f, c]) => { const w = f * 520; s += fill(x, 100, w - 3, 54, c, 6, 0.85) + txt(x + w / 2, 120, n, 12, '#fff', 'middle', 700) + txt(x + w / 2, 138, `${Math.round(f * secs)} s · ${Math.round(f * words)} words`, 10.5, '#fff', 'middle', 600); x += w; });
+    let x = 40; parts.forEach(([n, f, c]) => { const w = f * 520; s += fill(x, 100, w - 3, 40, c, 6, 0.85) + txt(x + w / 2, 120, n, 12, '#fff', 'middle', 700) + txt(x + w / 2, 154, `${Math.round(f * secs)} s`, 10.5, INK2, 'middle', 600) + txt(x + w / 2, 168, `${Math.round(f * words)} words`, 10.5, INK3, 'middle', 500); x += w; });
     const pace = v.w < 120 ? 'slow: good for emphasis, but keep energy up' : v.w > 160 ? 'fast: the audience may struggle to follow' : 'a comfortable pace for most audiences';
-    return s + panelCard(40, 180, 250, 'Pace check', [pace.split(':')[0], ...(pace.includes(':') ? wrap(pace.split(':')[1].trim(), 34) : [])], { size: 12 }) + panelCard(310, 180, 250, 'Then: questions', ['the audience asks questions', 'predict two or three', 'answer in full sentences', 'standard English throughout'], { size: 12 }) + txt(300, 372, 'AQA, Edexcel, OCR and Eduqas: endorsement graded Pass, Merit or Distinction', 10.5, INK3);
+    return s + panelCard(40, 196, 250, 'Pace check', [pace.split(':')[0], ...(pace.includes(':') ? wrap(pace.split(':')[1].trim(), 34) : [])], { size: 12 }) + panelCard(310, 196, 250, 'Then: questions', ['the audience asks questions', 'predict two or three', 'answer in full sentences', 'standard English throughout'], { size: 12 }) + txt(300, 372, 'AQA, Edexcel, OCR and Eduqas: endorsement graded Pass, Merit or Distinction', 10.5, INK3);
   },
 };
 
