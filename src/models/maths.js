@@ -443,8 +443,8 @@ M['m-functions'] = {
     s += txt(80, 80, fx(x, 2), 15, INK, 'middle', 700) + txt(545, 80, fx(v2, 3), 15, ACC, 'middle', 700) + dot(bx, 130, 16, SOFT) + txt(bx, 130, fx(bv, 2), 11, INK, 'middle', 700);
     s += txt(300, 30, isfg ? 'fg(x): do g first, then f' : 'gf(x): do f first, then g', 13, INK, 'middle', 700);
     // inverse graph
-    const P = { x0: -4, x1: 8, y0: -4, y1: 8, box: [20, 160, 230, 230] }, G = grid(P, { step: 1, lab: 2 });
-    s += G.s + G.fn((t) => t, INK3, 1.4) + G.fn(F[1], ACC, 2.6) + G.fn(F[3], COL.green, 2.6) + txt(140, 155, 'f and f⁻¹ (green) are reflections in y = x', 10, INK2);
+    const P = { x0: -4, x1: 8, y0: -4, y1: 8, box: [20, 170, 220, 210] }, G = grid(P, { step: 1, lab: 2 });
+    s += G.s + G.fn((t) => t, INK3, 1.4) + G.fn(F[1], ACC, 2.6) + G.fn(F[3], COL.green, 2.6) + txt(270, 380, 'graph: f and f⁻¹ (green) are reflections in y = x', 10, INK2, 'start');
     return s + panelCard(270, 160, 318, 'results', [`g(${fx(x)}) = ${fx(gx, 3)}`, `fg(${fx(x)}) = f(${fx(gx, 3)}) = ${fx(fgx, 3)}`, `gf(${fx(x)}) = g(${fx(F[1](x), 3)}) = ${fx(gfx, 3)}`, fgx === gfx ? 'here fg = gf (rare!)' : 'fg ≠ gf in general', `f⁻¹(x) = ${F[2]}`, `f⁻¹(f(${fx(x)})) = ${fx(F[3](F[1](x)), 3)}  — undoes f`], { hi: 1, size: 13 });
   },
 };
@@ -654,20 +654,20 @@ M['m-angles'] = {
 
 M['m-shapes'] = {
   title: 'Similar shapes · scale factors', view: [600, 400], dur: 6,
-  pts: { A: [80, 300], B: [220, 300], Cc: [120, 200] },
-  constrain: (S, k, q) => [clamp(q[0], 30, 260), clamp(q[1], 60, 330)],
-  sliders: [{ k: 'k', label: 'Scale factor k', min: 0.5, max: 2.5, step: 0.25, v: 1.5, dp: 2 }],
+  pts: { A: [40, 320], B: [150, 320], Cc: [80, 240] },
+  constrain: (S, k, q) => [clamp(q[0], 30, 150), clamp(q[1], 230, 330)],
+  sliders: [{ k: 'k', label: 'Scale factor k', min: 0.5, max: 2, step: 0.25, v: 1.5, dp: 2 }],
   draw: (S) => {
     const { A, B, Cc } = S.pt, k = S.v.k, d = (p, q) => Math.hypot(p[0] - q[0], p[1] - q[1]) / 20;
     const tri = (p, c, f) => path(`M${p[0][0]} ${p[0][1]} L${p[1][0]} ${p[1][1]} L${p[2][0]} ${p[2][1]} Z`, c, 2.4, f);
     const area = Math.abs((B[0] - A[0]) * (Cc[1] - A[1]) - (Cc[0] - A[0]) * (B[1] - A[1])) / 2 / 400;
-    const ox = 300, oy = 330, img = [A, B, Cc].map((p) => [ox + (p[0] - 30) * k * 0.55, oy - (330 - p[1]) * k * 0.55]);
+    const img = [A, B, Cc].map((p) => [320 + (p[0] - 30) * k, 330 - (330 - p[1]) * k]);
     let s = tri([A, B, Cc], INK, SOFT) + tri(img, ACC, 'rgba(47,91,255,.08)');
     const ang = (p, q, r) => { const a1 = Math.atan2(q[1] - p[1], q[0] - p[0]), a2 = Math.atan2(r[1] - p[1], r[0] - p[0]); let x = Math.abs(a1 - a2) * 180 / Math.PI; return x > 180 ? 360 - x : x; };
     const angs = [ang(A, B, Cc), ang(B, Cc, A), ang(Cc, A, B)];
     [[A, B], [B, Cc], [Cc, A]].forEach(([p, q], i) => { const L0 = d(p, q); s += txt((p[0] + q[0]) / 2 + (i === 0 ? 0 : -14), (p[1] + q[1]) / 2 + (i === 0 ? 16 : 0), fx(L0, 1), 11, INK2, 'middle', 600); const pi = img[[0, 1, 2][i]], qi = img[[1, 2, 0][i]]; s += txt((pi[0] + qi[0]) / 2 + (i === 0 ? 0 : -14), (pi[1] + qi[1]) / 2 + (i === 0 ? 16 : 0), fx(L0 * k, 1), 11, ACC, 'middle', 700); });
     s += handle('A', A[0], A[1], '', INK2) + handle('B', B[0], B[1], '', INK2) + handle('Cc', Cc[0], Cc[1], '', INK2);
-    return s + panelCard(330, 20, 258, 'similar: same angles, sides × k', [`angles: ${angs.map((x) => fx(x, 0) + '°').join(', ')} (unchanged)`, `lengths × ${k}`, `area: ${fx(area, 2)} → ${fx(area * k * k, 2)}  (× k² = ${fx(k * k, 3)})`, `volume of similar solids × k³ = ${fx(k ** 3, 3)}`, 'congruent: k = 1 (SSS, SAS, ASA, RHS)'], { hi: 2, size: 11.5 });
+    return s + panelCard(20, 20, 290, 'similar: same angles, sides × k', [`angles: ${angs.map((x) => fx(x, 0) + '°').join(', ')} (unchanged)`, `lengths × ${k}`, `area: ${fx(area, 2)} → ${fx(area * k * k, 2)}  (× k² = ${fx(k * k, 3)})`, `volume of similar solids × k³ = ${fx(k ** 3, 3)}`, 'congruent: k = 1 (SSS, SAS, ASA, RHS)'], { hi: 2, size: 11.5 });
   },
 };
 
@@ -721,6 +721,249 @@ M['m-transformations'] = {
     if (t === 'ro' || t === 'en') s += handle('O', G.X(O[0]), G.Y(O[1]), 'centre', COL.red);
     const desc = { tr: [`translation by vector (${Math.round(a)}, ${b})`, 'every point moves the same way', 'image is congruent'], rf: [`reflection in ${l === 'x' ? 'the x-axis (y = 0)' : l === 'y' ? 'the y-axis (x = 0)' : 'the line y = x'}`, 'same distance on the other side', 'image is congruent'], ro: [`rotation ${l === 'yx' ? '180°' : '90° ' + (l === 'x' ? 'clockwise' : 'anticlockwise')}`, `about (${O[0]}, ${O[1]})`, 'give angle, direction & centre'], en: [`enlargement, scale factor ${fx(a)}`, `centre (${O[0]}, ${O[1]})`, a < 0 ? 'negative: image is inverted through the centre' : Math.abs(a) < 1 ? '|k| &lt; 1: image is smaller' : 'image is similar, not congruent'] }[t];
     return s + panelCard(392, 20, 196, 'describe it fully', desc.concat(['', 'object: grey · image: coloured']), { hi: 0, size: 11.5 });
+  },
+};
+
+M['m-area'] = {
+  title: 'Area by rearranging', view: [600, 400], dur: 8,
+  choose: [{ k: 's', label: 'Shape', opts: [['tri', 'Triangle'], ['par', 'Parallelogram'], ['trap', 'Trapezium'], ['cir', 'Circle'], ['sec', 'Sector']] }],
+  sliders: [{ k: 'a', label: 'Base a / radius r', min: 2, max: 10, step: 0.5, v: 6, unit: 'cm', dp: 1 }, { k: 'h', label: 'Height h / top b / angle', min: 1, max: 8, step: 0.5, v: 4, dp: 1 }],
+  draw: ({ v, u }) => {
+    const { s: sh, a, h } = v, X0 = 40, Y0 = 320, q = sm(0.2, 0.75, u); let s = '', rows;
+    const poly2 = (pts, c, w, f) => path('M' + pts.map((p) => p.map((z) => z.toFixed(1)).join(' ')).join('L') + 'Z', c, w, f);
+    if (sh === 'tri') { const U = 28, w = a * U, H = h * U, ap = X0 + w * 0.35; s += poly2([[X0, Y0], [X0 + w, Y0], [X0 + w, Y0 - H], [X0, Y0 - H]], INK3, 1.2, `rgba(47,91,255,${(0.1 * q).toFixed(2)})`) + poly2([[X0, Y0], [X0 + w, Y0], [ap, Y0 - H]], INK, 2.4, SOFT) + line(ap, Y0, ap, Y0 - H, ACC, 2, '4 3') + txt(X0 + w / 2, Y0 + 16, `base ${a}`, 12, INK2) + txt(ap + 6, Y0 - H / 2, `h ${h}`, 12, ACC, 'start', 600); rows = ['A = ½ × base × height', `= ½ × ${a} × ${h} = ${fx(a * h / 2, 2)} cm²`, 'half of the surrounding rectangle']; }
+    if (sh === 'par') { const U = 26, w = a * U, H = h * U, off = 50; s += poly2([[X0 + off, Y0], [X0 + w, Y0], [X0 + w + off, Y0 - H], [X0 + off, Y0 - H]], INK, 2.2, SOFT) + poly2([[X0 + q * w, Y0], [X0 + off + q * w, Y0 - H], [X0 + off + q * w, Y0]], INK, 2, 'rgba(47,91,255,.35)') + line(X0 + off, Y0, X0 + off, Y0 - H, ACC, 2, '4 3') + txt(X0 + off + w / 2, Y0 + 16, `base ${a}`, 12, INK2); rows = ['A = base × perpendicular height', `= ${a} × ${h} = ${fx(a * h, 2)} cm²`, 'slide the triangle across → rectangle']; }
+    if (sh === 'trap') { const U = 15, w = a * U, t2 = h * U, H = 4 * U * 1.6, off = (w - t2) / 2; s += poly2([[X0, Y0], [X0 + w, Y0], [X0 + w - off, Y0 - H], [X0 + off, Y0 - H]], INK, 2.4, SOFT) + `<g opacity="${q.toFixed(2)}">${poly2([[X0 + w - off, Y0 - H], [X0 + 2 * w - off, Y0 - H], [X0 + 2 * w - 2 * off, Y0], [X0 + w, Y0]], ACC, 2, 'rgba(47,91,255,.14)')}</g>` + txt(X0 + w / 2, Y0 + 16, `a = ${a}`, 12, INK2) + txt(X0 + w / 2, Y0 - H - 12, `b = ${h}`, 12, INK2) + txt(X0 - 6, Y0 - H / 2, 'h = 4', 12, INK2, 'end'); rows = ['A = ½(a + b)h', `= ½(${a} + ${h}) × 4 = ${fx((a + h) * 2, 2)} cm²`, 'two copies make a parallelogram', 'with base a + b']; }
+    if (sh === 'sec') { const r = a * 12, cx = 160, cy = 190, th = Math.min(360, h * 45), t = (th * Math.PI) / 180; s += `<circle cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="var(--ink-3)" stroke-dasharray="4 4"/>` + (th >= 360 ? `<circle cx="${cx}" cy="${cy}" r="${r}" fill="var(--accent-soft)" stroke="var(--ink)" stroke-width="2.4"/>` : path(`M${cx} ${cy} L${cx + r} ${cy} A${r} ${r} 0 ${th > 180 ? 1 : 0} 0 ${(cx + r * Math.cos(t)).toFixed(1)} ${(cy - r * Math.sin(t)).toFixed(1)} Z`, INK, 2.4, SOFT)); rows = [`r = ${a}, angle θ = ${th}°`, `A = (θ/360) × πr² = ${fx((th / 360) * Math.PI * a * a, 3)} cm²`, `arc = (θ/360) × 2πr = ${fx((th / 360) * 2 * Math.PI * a, 3)} cm`]; }
+    if (sh === 'cir') {
+      const r = a * 9, cx = 150, cy = 190, n = 16, wArc = (2 * Math.PI * r) / n, x0 = 40;
+      for (let i = 0; i < n; i++) {
+        const a0 = (i / n) * 2 * Math.PI, a1 = ((i + 1) / n) * 2 * Math.PI, mid = ((i + 0.5) / n) * 360, down = i % 2 === 0;
+        const tx = down ? x0 + (i / 2) * wArc + wArc / 2 : x0 + ((i - 1) / 2) * wArc + wArc, ty = down ? cy - r / 2 : cy + r / 2, rot = down ? 90 + mid : mid - 90;
+        const rr = rot > 180 ? rot - 360 : rot;
+        const piece = path(`M0 0 L${(r * Math.cos(a0)).toFixed(1)} ${(-r * Math.sin(a0)).toFixed(1)} A${r} ${r} 0 0 0 ${(r * Math.cos(a1)).toFixed(1)} ${(-r * Math.sin(a1)).toFixed(1)} Z`, INK, 1.2, i % 2 ? 'rgba(47,91,255,.35)' : 'var(--accent-soft)');
+        s += tr(lerp(cx, tx, q), lerp(cy, ty, q), piece, 1, lerp(0, rr, q) || 0.0001);
+      }
+      if (q > 0.95) s += txt(x0 + (n / 4) * wArc, cy + r / 2 + 18, `≈ πr = ${fx(Math.PI * a, 2)}`, 12, INK2) + txt(x0 - 6, cy, 'r', 12, INK2, 'end');
+      rows = ['A = πr²', `= π × ${a}² = ${fx(Math.PI * a * a, 3)} cm²`, `circumference = 2πr = ${fx(2 * Math.PI * a, 3)} cm`, 'sectors rearrange into a', '“rectangle” πr by r'];
+    }
+    return s + panelCard(360, 30, 228, 'area', rows, { hi: 1, size: 12 });
+  },
+};
+
+const SOLIDS = { prism: 'Triangular prism', cyl: 'Cylinder', cone: 'Cone', sph: 'Sphere', pyr: 'Square pyramid', cub: 'Cuboid' };
+M['m-volume'] = {
+  title: 'Volume & surface area', view: [600, 400], dur: 8, live: true,
+  choose: [{ k: 's', label: 'Solid', opts: Object.entries(SOLIDS) }],
+  sliders: [{ k: 'r', label: 'Radius / width', min: 1, max: 6, step: 0.5, v: 3, unit: 'cm', dp: 1 }, { k: 'h', label: 'Height / length', min: 1, max: 10, step: 0.5, v: 6, unit: 'cm', dp: 1 }],
+  draw: ({ v, t }) => {
+    const { s: sh, r, h } = v, U = 22, cx = 170, base = 330, R0 = r * U, H = h * U * 0.8, k = 0.35, rot = Math.sin(t * 0.6) * 0.25;
+    let s = '', rows;
+    const ell = (y, rx, dash) => `<ellipse cx="${cx}" cy="${y.toFixed(1)}" rx="${rx.toFixed(1)}" ry="${(rx * k).toFixed(1)}" fill="none" stroke="var(--ink)" stroke-width="2"${dash ? ' stroke-dasharray="5 4"' : ''}/>`;
+    if (sh === 'cyl') { s += path(`M${cx - R0} ${base} V${base - H} M${cx + R0} ${base} V${base - H}`, INK, 2) + `<ellipse cx="${cx}" cy="${base - H}" rx="${R0}" ry="${R0 * k}" fill="rgba(47,91,255,.15)" stroke="var(--ink)" stroke-width="2"/>` + path(`M${cx - R0} ${base} A${R0} ${R0 * k} 0 0 0 ${cx + R0} ${base}`, INK, 2) + path(`M${cx - R0} ${base} A${R0} ${R0 * k} 0 0 1 ${cx + R0} ${base}`, INK3, 1.5, 'none', 'stroke-dasharray="5 4"'); rows = ['V = πr²h', `= π × ${r}² × ${h} = ${fx(Math.PI * r * r * h, 4)} cm³`, `SA = 2πr² + 2πrh = ${fx(2 * Math.PI * r * r + 2 * Math.PI * r * h, 4)} cm²`]; }
+    if (sh === 'cone') { s += path(`M${cx - R0} ${base} L${cx} ${base - H} L${cx + R0} ${base}`, INK, 2, 'rgba(47,91,255,.1)') + path(`M${cx - R0} ${base} A${R0} ${R0 * k} 0 0 0 ${cx + R0} ${base}`, INK, 2) + path(`M${cx - R0} ${base} A${R0} ${R0 * k} 0 0 1 ${cx + R0} ${base}`, INK3, 1.5, 'none', 'stroke-dasharray="5 4"') + line(cx, base, cx, base - H, ACC, 1.5, '4 3'); const l = Math.hypot(r, h); rows = ['V = ⅓πr²h', `= ${fx(Math.PI * r * r * h / 3, 4)} cm³`, `slant l = √(r² + h²) = ${fx(l, 3)}`, `SA = πr² + πrl = ${fx(Math.PI * r * r + Math.PI * r * l, 4)} cm²`]; }
+    if (sh === 'sph') { s += `<circle cx="${cx}" cy="${base - R0}" r="${R0}" fill="rgba(47,91,255,.12)" stroke="var(--ink)" stroke-width="2"/>` + path(`M${cx - R0} ${base - R0} A${R0} ${R0 * k} 0 0 0 ${cx + R0} ${base - R0}`, INK, 1.5) + path(`M${cx - R0} ${base - R0} A${R0} ${R0 * k} 0 0 1 ${cx + R0} ${base - R0}`, INK3, 1.2, 'none', 'stroke-dasharray="5 4"'); rows = ['V = ⁴⁄₃πr³', `= ${fx(4 / 3 * Math.PI * r ** 3, 4)} cm³`, `SA = 4πr² = ${fx(4 * Math.PI * r * r, 4)} cm²`, '(height slider not used)']; }
+    const box3 = (pts2, faces) => faces.map(([idx2, f]) => path('M' + idx2.map((i) => pts2[i].map((z) => z.toFixed(1)).join(' ')).join('L') + 'Z', INK, 2, f)).join('');
+    const proj = (x, y, z) => { const c = Math.cos(rot), sn = Math.sin(rot), xr = x * c - z * sn, zr = x * sn + z * c; return [cx + xr * U + zr * U * 0.5, base - y * U * 0.8 - zr * U * 0.3]; };
+    if (sh === 'cub') { const w = r, d = r * 0.7, P0 = [[0, 0, 0], [w, 0, 0], [w, 0, d], [0, 0, d], [0, h, 0], [w, h, 0], [w, h, d], [0, h, d]].map(([x, y, z]) => proj(x - w / 2, y, z - d / 2)); s += box3(P0, [[[0, 1, 5, 4], 'rgba(47,91,255,.12)'], [[1, 2, 6, 5], 'rgba(47,91,255,.2)'], [[4, 5, 6, 7], 'rgba(47,91,255,.06)']]); rows = ['V = l × w × h', `= ${r} × ${fx(d, 2)} × ${h} = ${fx(w * d * h, 4)} cm³`, `SA = 2(lw + lh + wh) = ${fx(2 * (w * d + w * h + d * h), 4)} cm²`]; }
+    if (sh === 'prism') { const b = r, ht = r * 0.9, L0 = h * 0.6, P0 = [[0, 0, 0], [b, 0, 0], [b / 2, ht, 0], [0, 0, L0], [b, 0, L0], [b / 2, ht, L0]].map(([x, y, z]) => proj(x - b / 2, y, z - L0 / 2)); s += box3(P0, [[[0, 1, 4, 3], 'rgba(47,91,255,.06)'], [[1, 2, 5, 4], 'rgba(47,91,255,.18)'], [[0, 1, 2], 'rgba(47,91,255,.3)'], [[3, 4, 5], 'rgba(47,91,255,.1)']]); rows = ['V = area of cross-section × length', `= (½ × ${r} × ${fx(ht, 2)}) × ${fx(L0, 2)}`, `= ${fx(0.5 * b * ht * L0, 4)} cm³`]; }
+    if (sh === 'pyr') { const w = r, P0 = [[0, 0, 0], [w, 0, 0], [w, 0, w], [0, 0, w], [w / 2, h, w / 2]].map(([x, y, z]) => proj(x - w / 2, y, z - w / 2)); s += box3(P0, [[[0, 1, 4], 'rgba(47,91,255,.16)'], [[1, 2, 4], 'rgba(47,91,255,.26)'], [[0, 1, 2, 3], 'none']]); rows = ['V = ⅓ × base area × height', `= ⅓ × ${r}² × ${h}`, `= ${fx(w * w * h / 3, 4)} cm³`]; }
+    return s + panelCard(340, 30, 248, SOLIDS[sh], rows, { hi: 1, size: 12 });
+  },
+};
+
+M['m-pythagoras-trig'] = {
+  title: 'Pythagoras & SOH CAH TOA', view: [600, 400], dur: 6,
+  pts: { C: [340, 110] }, constrain: (S, k, q) => [clamp(q[0], 140, 360), clamp(q[1], 40, 300)],
+  choose: [{ k: 'm', label: 'Show', opts: [['py', 'Pythagoras'], ['tr', 'Trig ratios']] }],
+  draw: (S) => {
+    const A = [60, 340], C0 = S.pt.C, B = [C0[0], 340], U = 30, a = (B[0] - A[0]) / U, b = (B[1] - C0[1]) / U, c = Math.hypot(a, b), th = Math.atan2(b, a) * 180 / Math.PI;
+    let s = '';
+    if (S.v.m === 'py') { const sq = (p, q, col) => { const dx = q[0] - p[0], dy = q[1] - p[1]; return path(`M${p[0]} ${p[1]} L${q[0]} ${q[1]} L${q[0] + dy} ${q[1] - dx} L${p[0] + dy} ${p[1] - dx} Z`, INK3, 1.2, col); }; s += sq(B, A, 'rgba(47,91,255,.10)') + sq(C0, B, 'rgba(15,157,116,.14)') + sq(A, C0, 'rgba(242,183,5,.18)'); }
+    s += path(`M${A[0]} ${A[1]} L${B[0]} ${B[1]} L${C0[0]} ${C0[1]} Z`, INK, 2.6, '#fff') + path(`M${B[0] - 14} ${B[1]} v-14 h14`, INK, 1.5);
+    s += path(`M${A[0] + 36} ${A[1]} A36 36 0 0 0 ${(A[0] + 36 * Math.cos(th * Math.PI / 180)).toFixed(1)} ${(A[1] - 36 * Math.sin(th * Math.PI / 180)).toFixed(1)}`, ACC, 2) + txt(A[0] + 50, A[1] - 12, 'θ', 14, ACC, 'middle', 700);
+    const lab2 = S.v.m === 'tr' ? ['adjacent', 'opposite', 'hypotenuse'] : ['a', 'b', 'c'];
+    s += txt((A[0] + B[0]) / 2, A[1] + 16, `${lab2[0]} ${fx(a, 2)}`, 12, INK, 'middle', 600) + txt(B[0] + 8, (B[1] + C0[1]) / 2, `${lab2[1]} ${fx(b, 2)}`, 12, INK, 'start', 600) + txt((A[0] + C0[0]) / 2 - 12, (A[1] + C0[1]) / 2 - 12, `${lab2[2]} ${fx(c, 2)}`, 12, ACC, 'end', 700);
+    s += handle('C', C0[0], C0[1], '', COL.blue);
+    const rows = S.v.m === 'py' ? ['a² + b² = c²', `${fx(a * a, 2)} + ${fx(b * b, 2)} = ${fx(c * c, 2)}`, `c = √${fx(c * c, 2)} = ${fx(c, 3)}`, 'c is the hypotenuse (longest side,', 'opposite the right angle)'] : [`θ = ${fx(th, 1)}°`, `sin θ = O/H = ${fx(b / c, 3)}`, `cos θ = A/H = ${fx(a / c, 3)}`, `tan θ = O/A = ${fx(b / a, 3)}`, `θ = tan⁻¹(${fx(b, 2)}/${fx(a, 2)})`];
+    return s + panelCard(400, 30, 188, S.v.m === 'py' ? 'Pythagoras' : 'SOH CAH TOA', rows.concat(['', 'drag the top corner']), { hi: S.v.m === 'py' ? 2 : 0, size: 12 });
+  },
+};
+
+M['m-trig-advanced'] = {
+  title: 'Sine rule, cosine rule & area', view: [600, 400], dur: 6,
+  pts: { A: [70, 320], B: [360, 330], Cc: [230, 90] }, constrain: (S, k, q) => { const c = [clamp(q[0], 30, 380), clamp(q[1], 40, 360)], p = { ...S.pt, [k]: c }, ar = Math.abs((p.B[0] - p.A[0]) * (p.Cc[1] - p.A[1]) - (p.Cc[0] - p.A[0]) * (p.B[1] - p.A[1])) / 2, sides = [[p.A, p.B], [p.B, p.Cc], [p.Cc, p.A]].map(([x, y]) => Math.hypot(x[0] - y[0], x[1] - y[1])); return ar < 1500 || Math.min(...sides) < 40 ? null : c; },
+  draw: (S) => {
+    const { A, B, Cc } = S.pt, U = 30, d = (p, q) => Math.hypot(p[0] - q[0], p[1] - q[1]) / U;
+    const a = d(B, Cc), b = d(A, Cc), c = d(A, B);
+    const angle = (x, y, z) => Math.acos(clamp((y * y + z * z - x * x) / (2 * y * z || 1), -1, 1)) * 180 / Math.PI;
+    const Aa = angle(a, b, c), Bb = angle(b, a, c), Cg = 180 - Aa - Bb, rad = (x) => x * Math.PI / 180, area = 0.5 * a * b * Math.sin(rad(Cg));
+    let s = path(`M${A[0]} ${A[1]} L${B[0]} ${B[1]} L${Cc[0]} ${Cc[1]} Z`, INK, 2.6, SOFT);
+    const mid = (p, q, l, off = 14) => { const mx = (p[0] + q[0]) / 2, my = (p[1] + q[1]) / 2, cxm = (A[0] + B[0] + Cc[0]) / 3, cym = (A[1] + B[1] + Cc[1]) / 3, dx = mx - cxm, dy = my - cym, n = Math.hypot(dx, dy) || 1; return txt(mx + dx / n * off, my + dy / n * off, l, 12, INK, 'middle', 600); };
+    s += mid(B, Cc, `a = ${fx(a, 2)}`) + mid(A, Cc, `b = ${fx(b, 2)}`) + mid(A, B, `c = ${fx(c, 2)}`);
+    [[A, 'A', Aa], [B, 'B', Bb], [Cc, 'C', Cg]].forEach(([p, n, an]) => { s += handle(n === 'C' ? 'Cc' : n, p[0], p[1], '', COL.blue) + txt(p[0] + (p[0] < 200 ? -16 : 16), p[1] + (p[1] > 200 ? 18 : -16), `${n} ${fx(an, 1)}°`, 12, ACC, 'middle', 700); });
+    return s + panelCard(400, 30, 188, 'any triangle', [`a/sin A = ${fx(a / Math.sin(rad(Aa)), 3)}`, `b/sin B = ${fx(b / Math.sin(rad(Bb)), 3)}`, `c/sin C = ${fx(c / Math.sin(rad(Cg)), 3)}`, '↑ sine rule: all equal', '', 'cosine rule:', `c² = a² + b² − 2ab cos C`, `${fx(c * c, 2)} = ${fx(a * a + b * b - 2 * a * b * Math.cos(rad(Cg)), 2)} ✓`, '', `area = ½ab sin C = ${fx(area, 3)}`], { hi: 9, size: 11.5 });
+  },
+};
+
+M['m-trig-graphs'] = {
+  title: 'Trig graphs & the unit circle', view: [600, 400], dur: 12,
+  choose: [{ k: 'f', label: 'Graph', opts: [['sin', 'y = sin x'], ['cos', 'y = cos x'], ['tan', 'y = tan x']] }],
+  sliders: [{ k: 'k', label: 'Solve f(x) = k', min: -1, max: 1, step: 0.05, v: 0.5, dp: 2 }],
+  draw: ({ v, u }) => {
+    const deg = u * 360, rad = (deg * Math.PI) / 180, f = { sin: Math.sin, cos: Math.cos, tan: Math.tan }[v.f];
+    const cx = 90, cy = 200, R0 = 60; let s = `<circle cx="${cx}" cy="${cy}" r="${R0}" fill="none" stroke="var(--ink-3)" stroke-width="1.5"/>` + line(cx - 70, cy, cx + 70, cy, INK3, 1) + line(cx, cy - 70, cx, cy + 70, INK3, 1);
+    const px = cx + R0 * Math.cos(rad), py = cy - R0 * Math.sin(rad); s += line(cx, cy, px, py, ACC, 2.4) + line(px, py, px, cy, COL.red, 2) + line(cx, cy, px, cy, COL.green, 2) + dot(px, py, 5, ACC) + txt(cx, cy + 86, `x = ${deg.toFixed(0)}°`, 12, INK, 'middle', 700) + txt(cx, 110, 'sin = red, cos = green', 10, INK3);
+    const P = { x0: 0, x1: 360, y0: v.f === 'tan' ? -4 : -1.4, y1: v.f === 'tan' ? 4 : 1.4, box: [180, 60, 400, 280] }, G = grid(P, { step: 90, ystep: v.f === 'tan' ? 1 : 0.5, xl: 'x°' });
+    s += G.s + G.fn((x) => f((x * Math.PI) / 180), ACC, 2.8);
+    if (v.f === 'tan') s += G.seg([90, P.y0], [90, P.y1], INK3, 1.2, '4 4') + G.seg([270, P.y0], [270, P.y1], INK3, 1.2, '4 4');
+    const y = f(rad); if (y >= P.y0 && y <= P.y1) s += G.pt([deg, y], COL.red, 5);
+    s += G.seg([0, v.k], [360, v.k], COL.purple, 1.8, '6 4');
+    const sols = []; const kk = v.k; if (v.f === 'sin') { const a = (Math.asin(kk) * 180) / Math.PI; [a, 180 - a, a + 360].forEach((x) => { if (x >= 0 && x <= 360 && !sols.some((z) => Math.abs(z - x) < 0.01)) sols.push(x); }); } else if (v.f === 'cos') { const a = (Math.acos(kk) * 180) / Math.PI; [a, 360 - a].forEach((x) => { if (x >= 0 && x <= 360 && !sols.some((z) => Math.abs(z - x) < 0.01)) sols.push(x); }); } else { const a = (Math.atan(kk) * 180) / Math.PI; [a, a + 180, a + 360].forEach((x) => { if (x >= 0 && x <= 360) sols.push(x); }); }
+    sols.forEach((x) => (s += G.pt([x, kk], COL.purple, 5)));
+    return s + txt(380, 362, `${v.f} x = ${fx(kk, 2)} for 0 ≤ x ≤ 360:  x = ${sols.map((x) => fx(x, 1) + '°').join(', ') || 'none'}`, 12, COL.purple, 'middle', 700) + txt(380, 384, v.f === 'tan' ? 'tan repeats every 180°, asymptotes at 90° and 270°' : 'period 360°, values between −1 and 1 · use symmetry for the second solution', 11, INK2);
+  },
+};
+
+M['m-vectors'] = {
+  title: 'Vectors', view: [600, 400], dur: 6, plane: PL6, snap: 1,
+  pts: { a: [3, 1], b: [1, 3] },
+  choose: [{ k: 'op', label: 'Show', opts: [['add', 'a + b'], ['sub', 'a − b'], ['k', 'k × a']] }],
+  sliders: [{ k: 'k', label: 'k', min: -2, max: 2, step: 0.5, v: 2, dp: 1 }],
+  draw: (S) => {
+    const G = grid(PL6), { a, b } = S.pt, { op, k } = S.v, O = [0, 0];
+    const vec = (p, q, c, w = 3) => { const X1 = G.X(p[0]), Y1 = G.Y(p[1]), X2 = G.X(q[0]), Y2 = G.Y(q[1]); return Math.hypot(X2 - X1, Y2 - Y1) < 2 ? '' : arrow(X1, Y1, X2, Y2, c, 10); };
+    let s = G.s + vec(O, a, 'acc') + vec(O, b, 'blue'), r;
+    if (op === 'add') { r = [a[0] + b[0], a[1] + b[1]]; s += vec(a, r, 'thin') + vec(b, r, 'thin') + vec(O, r, 'green'); }
+    else if (op === 'sub') { r = [a[0] - b[0], a[1] - b[1]]; s += vec(b, a, 'green') + vec(O, [-b[0], -b[1]], 'thin'); }
+    else { r = [k * a[0], k * a[1]]; s += vec(O, r, 'green'); }
+    s += handle('a', G.X(a[0]), G.Y(a[1]), 'a', ACC) + handle('b', G.X(b[0]), G.Y(b[1]), 'b', COL.blue);
+    const col = (p) => `(${fx(p[0], 2)}, ${fx(p[1], 2)})`;
+    return s + panelCard(392, 20, 196, 'column vectors', [`a = ${col(a)}`, `b = ${col(b)}`, `${op === 'add' ? 'a + b' : op === 'sub' ? 'a − b' : fx(k) + 'a'} = ${col(r)}`, `|result| = ${fx(Math.hypot(r[0], r[1]), 3)}`, '', op === 'add' ? 'nose to tail' : op === 'sub' ? 'a − b = a + (−b): from b to a' : k < 0 ? 'negative k reverses direction' : 'parallel to a, k times as long', 'drag a and b'], { hi: 2, size: 12 });
+  },
+};
+
+// ───────────────────── Probability ─────────────────────
+const EXPS = { coin: ['Coin: heads', 0.5, 2], die: ['Die: a six', 1 / 6, 6], spin: ['Spinner: red (¼)', 0.25, 4], two: ['Two dice: total 7', 1 / 6, 36] };
+M['m-probability'] = {
+  title: 'Relative frequency → probability', view: [600, 400], dur: 10, live: true,
+  choose: [{ k: 'e', label: 'Experiment', opts: Object.entries(EXPS).map(([k, [l]]) => [k, l]) }],
+  sliders: [{ k: 'sp', label: 'Trials per second', min: 1, max: 200, step: 1, v: 40 }],
+  init: (S) => { S.st.n = 0; S.st.hits = 0; S.st.hist = []; S.st.acc = 0; S.st.e = null; },
+  draw: (S) => {
+    const st = S.st, [nm, p] = EXPS[S.v.e];
+    if (st.e !== S.v.e || st.n === undefined) { st.n = 0; st.hits = 0; st.hist = []; st.acc = 0; st.e = S.v.e; }
+    st.acc += S.dt * S.v.sp; let last = null;
+    while (st.acc >= 1 && st.n < 2000) { st.acc -= 1; const r = rnd(st.n * 7.13 + (S.v.e.length * 101)); last = r < p; st.hits += last ? 1 : 0; st.n++; if (st.n % Math.max(1, Math.floor(st.n / 200)) === 0) st.hist.push([st.n, st.hits / st.n]); }
+    if (st.n >= 2000) { st.n = 0; st.hits = 0; st.hist = []; }
+    const P = { x0: 0, x1: Math.max(50, st.n), y0: 0, y1: 1, box: [40, 30, 340, 300] }, G = grid(P, { step: Math.max(10, Math.pow(10, Math.floor(Math.log10(Math.max(50, st.n))))), ystep: 0.1, laby: 0.2, xl: 'trials', yl: 'rel. freq.' });
+    let s = G.s + G.seg([0, p], [P.x1, p], COL.green, 2, '6 4') + (st.hist.length > 1 ? path('M' + st.hist.map(([x, y]) => `${G.X(x).toFixed(1)} ${G.Y(y).toFixed(1)}`).join('L'), ACC, 2.4) : '');
+    const rf = st.n ? st.hits / st.n : 0;
+    return s + panelCard(398, 30, 190, nm, [`theoretical P = ${fr(Math.round(p * EXPS[S.v.e][2]), EXPS[S.v.e][2])} = ${fx(p, 3)}`, `trials n = ${st.n}`, `successes = ${st.hits}`, `relative freq. = ${fx(rf, 3)}`, `expected = n × P = ${fx(st.n * p, 1)}`, '', 'more trials → closer', 'to the true probability'], { hi: 3, size: 12 });
+  },
+};
+
+M['m-combined-probability'] = {
+  title: 'Tree diagrams', view: [600, 400], dur: 10,
+  choose: [{ k: 'rep', label: 'Second pick', opts: [['with', 'With replacement'], ['without', 'Without replacement']] }],
+  sliders: [{ k: 'r', label: 'Red counters', min: 1, max: 9, step: 1, v: 4 }, { k: 'b', label: 'Blue counters', min: 1, max: 9, step: 1, v: 6 }],
+  draw: ({ v, u }) => {
+    const { r, b, rep } = v, n = r + b, w = rep === 'with';
+    const pR = [r, n], pB = [b, n], RR = w ? [r, n] : [r - 1, n - 1], RB = w ? [b, n] : [b, n - 1], BR = w ? [r, n] : [r, n - 1], BB = w ? [b, n] : [b - 1, n - 1];
+    const f = ([x, y]) => `${x}/${y}`, mul = (a, c) => [a[0] * c[0], a[1] * c[1]], outs = [['RR', mul(pR, RR)], ['RB', mul(pR, RB)], ['BR', mul(pB, BR)], ['BB', mul(pB, BB)]];
+    const hi = Math.floor(u * 4) % 4;
+    const X0 = 40, X1 = 170, X2 = 300, ys = [90, 150, 230, 290], y1 = [120, 260];
+    let s = '';
+    [[y1[0], pR, 'R', COL.red], [y1[1], pB, 'B', COL.blue]].forEach(([y, pp, l, c], i) => { const on = Math.floor(hi / 2) === i; s += line(X0, 190, X1, y, on ? ACC : INK3, on ? 3 : 1.6) + txt((X0 + X1) / 2 - 8, (190 + y) / 2 + (i ? 14 : -14), f(pp), 12, INK, 'middle', 700) + dot(X1 + 10, y, 12, c) + txt(X1 + 10, y, l, 11, '#fff', 'middle', 700); });
+    [[0, RR, 'R', COL.red], [1, RB, 'B', COL.blue], [2, BR, 'R', COL.red], [3, BB, 'B', COL.blue]].forEach(([i, pp, l, c]) => { const on = hi === i, py = y1[Math.floor(i / 2)]; s += line(X1 + 24, py, X2, ys[i], on ? ACC : INK3, on ? 3 : 1.6) + txt((X1 + X2) / 2 + 12, (py + ys[i]) / 2 + (i % 2 ? 12 : -12), f(pp), 12, INK, 'middle', 700) + dot(X2 + 10, ys[i], 12, c) + txt(X2 + 10, ys[i], l, 11, '#fff', 'middle', 700) + txt(X2 + 32, ys[i], `${outs[i][0]}: ${f(outs[i][1])}${outs[i][1][0] ? ' = ' + fr(outs[i][1][0], outs[i][1][1]) : ''}`, 12, on ? ACC : INK, 'start', on ? 700 : 500); });
+    const same = [outs[0][1][0] + outs[3][1][0], outs[0][1][1]];
+    return s + panelCard(40, 326, 520, '', [`multiply along branches, add between outcomes · P(same colour) = ${fr(same[0], same[1])} · ${w ? 'independent events' : 'dependent: the second pick changes'}`], { size: 12 });
+  },
+};
+
+// ───────────────────── Statistics ─────────────────────
+const DX = (x) => 40 + x * 26, DXi = (px) => Math.round((px - 40) / 26);
+M['m-averages'] = {
+  title: 'Mean, median, mode & range', view: [600, 400], dur: 6,
+  pts: { d0: [DX(3), 0], d1: [DX(5), 0], d2: [DX(5), 0], d3: [DX(6), 0], d4: [DX(8), 0], d5: [DX(9), 0], d6: [DX(12), 0] },
+  constrain: (S, k, q) => [DX(clamp(DXi(q[0]), 0, 20)), 0],
+  draw: (S) => {
+    const vals = Object.keys(S.pt).map((k) => [k, DXi(S.pt[k][0])]), xs = vals.map((q) => q[1]).sort((a, b) => a - b), n = xs.length;
+    const mean = xs.reduce((a, b) => a + b, 0) / n, med = xs[(n - 1) / 2], cnt = {}; xs.forEach((x) => (cnt[x] = (cnt[x] || 0) + 1)); const mx = Math.max(...Object.values(cnt)), modes = Object.keys(cnt).filter((k) => cnt[k] === mx).map(Number);
+    let s = line(30, 220, 570, 220, INK, 2); for (let i = 0; i <= 20; i++) s += line(DX(i), 214, DX(i), 226, INK2, 1.2) + txt(DX(i), 240, i, 10, INK3);
+    const stack = {}; vals.forEach(([k, x]) => { const h = (stack[x] = (stack[x] || 0) + 1); s += handle(k, DX(x), 220 - h * 26, '', modes.includes(x) && mx > 1 ? COL.orange : ACC); });
+    s += path(`M${DX(mean)} 226 l-10 18 h20 z`, INK, 1.5, COL.green) + txt(DX(mean), 262, `mean ${fx(mean, 2)}`, 11, COL.green, 'middle', 700) + line(DX(med), 70, DX(med), 214, COL.purple, 2, '5 4') + txt(DX(med), 60, `median ${med}`, 11, COL.purple, 'middle', 700);
+    s += line(DX(xs[0]), 282, DX(xs[n - 1]), 282, INK2, 1.5) + txt((DX(xs[0]) + DX(xs[n - 1])) / 2, 296, `range ${xs[n - 1] - xs[0]}`, 11, INK2);
+    return s + panelCard(40, 310, 520, 'drag the data points', [`data: ${xs.join(', ')}   (n = ${n})`, `mean = ${xs.reduce((a, b) => a + b, 0)} ÷ ${n} = ${fx(mean, 2)} · median = ${med} (middle value) · mode = ${mx > 1 ? modes.join(', ') : 'none'} · range = ${xs[n - 1] - xs[0]}`], { size: 12 });
+  },
+};
+
+M['m-charts'] = {
+  title: 'Scatter graphs & pie charts', view: [600, 400], dur: 6,
+  choose: [{ k: 'c', label: 'Chart', opts: [['sc', 'Scatter graph'], ['pie', 'Pie chart']] }],
+  sliders: [{ k: 'f1', label: 'Pie: walk', min: 0, max: 30, step: 1, v: 12 }, { k: 'f2', label: 'Pie: bus', min: 0, max: 30, step: 1, v: 8 }, { k: 'f3', label: 'Pie: car', min: 0, max: 30, step: 1, v: 6 }, { k: 'f4', label: 'Pie: cycle', min: 0, max: 30, step: 1, v: 4 }],
+  plane: { x0: 0, x1: 10, y0: 0, y1: 10, box: [40, 30, 330, 330] }, snap: 0.5,
+  pts: { o: [8, 2] },
+  draw: (S) => {
+    if (S.v.c === 'pie') {
+      const fs = [S.v.f1, S.v.f2, S.v.f3, S.v.f4], tot = fs.reduce((a, b) => a + b, 0) || 1, names = ['walk', 'bus', 'car', 'cycle'], cols = [ACC, COL.orange, COL.green, COL.purple];
+      let s = '', a0 = -Math.PI / 2; const cx = 170, cy = 200, R0 = 140, q = sm(0, 0.6, S.u);
+      fs.forEach((f, i) => { const da = (f / tot) * 2 * Math.PI * q; if (f > 0) { const a1 = a0 + da; s += da >= 2 * Math.PI - 1e-6 ? `<circle cx="${cx}" cy="${cy}" r="${R0}" fill="${cols[i]}" opacity=".8"/>` : path(`M${cx} ${cy} L${(cx + R0 * Math.cos(a0)).toFixed(1)} ${(cy + R0 * Math.sin(a0)).toFixed(1)} A${R0} ${R0} 0 ${da > Math.PI ? 1 : 0} 1 ${(cx + R0 * Math.cos(a1)).toFixed(1)} ${(cy + R0 * Math.sin(a1)).toFixed(1)} Z`, '#fff', 2, cols[i], 'opacity=".85"'); const am = a0 + da / 2; if (da > 0.3) s += txt(cx + R0 * 0.62 * Math.cos(am), cy + R0 * 0.62 * Math.sin(am), names[i], 12, '#fff', 'middle', 700); a0 = a1; } });
+      return s + panelCard(340, 30, 248, `angle = frequency ÷ ${tot} × 360°`, fs.map((f, i) => `${names[i]}: ${f} → ${fx((f / tot) * 360, 1)}°`).concat([`total ${tot} → 360°`]), { size: 12, hi: 4 });
+    }
+    const P = { x0: 0, x1: 10, y0: 0, y1: 10, box: [40, 30, 330, 330] }, G = grid(P, { step: 1, xl: 'hours revised', yl: 'score' });
+    const base = Array.from({ length: 14 }, (_, i) => { const x = 0.6 + i * 0.65; return [x, clamp(1 + 0.8 * x + (rnd(i) - 0.5) * 2.2, 0, 10)]; });
+    const all = base.concat([S.pt.o]), n = all.length, mx = all.reduce((a, p) => a + p[0], 0) / n, my = all.reduce((a, p) => a + p[1], 0) / n;
+    const sxy = all.reduce((a, p) => a + (p[0] - mx) * (p[1] - my), 0), sxx = all.reduce((a, p) => a + (p[0] - mx) ** 2, 0), syy = all.reduce((a, p) => a + (p[1] - my) ** 2, 0), m = sxy / sxx, c = my - m * mx, rr = sxy / Math.sqrt(sxx * syy || 1);
+    let s = G.s + G.fn((x) => m * x + c, COL.green, 2.4) + base.map((p) => G.pt(p, INK2, 4)).join('') + G.pt([mx, my], COL.purple, 5) + handle('o', G.X(S.pt.o[0]), G.Y(S.pt.o[1]), 'drag me', COL.red);
+    const strength = Math.abs(rr) > 0.8 ? 'strong' : Math.abs(rr) > 0.5 ? 'moderate' : Math.abs(rr) > 0.25 ? 'weak' : 'no';
+    return s + panelCard(392, 30, 196, 'scatter graph', [`${strength}${strength === 'no' ? '' : rr > 0 ? ' positive' : ' negative'} correlation`, `line of best fit:`, `y ≈ ${fx(m, 2)}x ${sgn(+c.toFixed(2), true)}`, 'passes through the mean point', `(${fx(mx, 2)}, ${fx(my, 2)})`, '', 'an outlier pulls the line', 'correlation ≠ causation', `estimate at 5 h: ${fx(m * 5 + c, 1)}`], { hi: 0, size: 11.5 });
+  },
+};
+
+const CLASSES = [[0, 10], [10, 20], [20, 30], [30, 40], [40, 60], [60, 80]];
+M['m-cumulative-frequency'] = {
+  title: 'Cumulative frequency, box plots & histograms', view: [600, 400], dur: 8,
+  choose: [{ k: 'v', label: 'View', opts: [['cf', 'Cumulative frequency + box plot'], ['hist', 'Histogram']] }],
+  sliders: [{ k: 'sk', label: 'Shift the data', min: -2, max: 2, step: 0.5, v: 0, dp: 1 }],
+  draw: ({ v, u }) => {
+    const base = [4, 10, 18, 14, 10, 4], sh = v.sk, fs = base.map((f, i) => Math.max(1, Math.round(f + sh * (i - 2.2) * 1.2))), tot = fs.reduce((a, b) => a + b, 0);
+    if (v.v === 'hist') {
+      const P = { x0: 0, x1: 80, y0: 0, y1: 2.2, box: [50, 30, 330, 320] }, G = grid(P, { step: 10, ystep: 0.2, laby: 0.4, xl: 'time (min)', yl: 'freq. density' });
+      let s = G.s; const q = sm(0, 0.6, u);
+      CLASSES.forEach(([a, b], i) => { const fd = fs[i] / (b - a); s += path(`M${G.X(a)} ${G.Y(0)} V${G.Y(fd * q)} H${G.X(b)} V${G.Y(0)}`, INK, 1.8, 'rgba(47,91,255,.25)'); });
+      return s + panelCard(398, 30, 190, 'frequency density', CLASSES.map(([a, b], i) => `${a}–${b}: ${fs[i]} ÷ ${b - a} = ${fx(fs[i] / (b - a), 2)}`).concat(['', 'area of bar = frequency']), { size: 11 });
+    }
+    const pts = [[0, 0]]; let c = 0; CLASSES.forEach(([, b], i) => { c += fs[i]; pts.push([b, c]); });
+    const inv = (y) => { for (let i = 1; i < pts.length; i++) if (pts[i][1] >= y) { const [x0, y0] = pts[i - 1], [x1, y1] = pts[i]; return x0 + (x1 - x0) * (y - y0) / ((y1 - y0) || 1); } return 80; };
+    const Q1 = inv(tot / 4), Q2 = inv(tot / 2), Q3 = inv(3 * tot / 4);
+    const P = { x0: 0, x1: 80, y0: 0, y1: Math.ceil(tot / 10) * 10, box: [50, 30, 330, 250] }, G = grid(P, { step: 10, ystep: 10, xl: 'time (min)', yl: 'cum. freq.' });
+    const k = Math.ceil(sm(0, 0.5, u) * (pts.length - 1));
+    let s = G.s + path('M' + pts.slice(0, k + 1).map(([x, y]) => `${G.X(x).toFixed(1)} ${G.Y(y).toFixed(1)}`).join('L'), ACC, 2.8) + pts.slice(1, k + 1).map((p) => G.pt(p, ACC, 4)).join('');
+    if (u > 0.5) [[tot / 4, Q1, 'LQ'], [tot / 2, Q2, 'median'], [3 * tot / 4, Q3, 'UQ']].forEach(([y, x, l]) => (s += G.seg([0, y], [x, y], COL.purple, 1.4, '4 3') + G.seg([x, y], [x, 0], COL.purple, 1.4, '4 3')));
+    const bx = (x) => G.X(x), by = 330; const mn = 2 + sh, mxv = 78 + sh;
+    s += line(bx(mn), by, bx(Q1), by, INK, 2) + line(bx(Q3), by, bx(mxv), by, INK, 2) + `<rect x="${bx(Q1).toFixed(1)}" y="${by - 16}" width="${(bx(Q3) - bx(Q1)).toFixed(1)}" height="32" fill="rgba(47,91,255,.15)" stroke="var(--ink)" stroke-width="2"/>` + line(bx(Q2), by - 16, bx(Q2), by + 16, ACC, 3) + line(bx(mn), by - 8, bx(mn), by + 8, INK, 2) + line(bx(mxv), by - 8, bx(mxv), by + 8, INK, 2);
+    return s + panelCard(398, 30, 190, `n = ${tot}`, [`median ≈ ${fx(Q2, 1)}  (n/2 = ${fx(tot / 2, 1)})`, `LQ ≈ ${fx(Q1, 1)}  (n/4)`, `UQ ≈ ${fx(Q3, 1)}  (3n/4)`, `IQR ≈ ${fx(Q3 - Q1, 1)}`, '', 'plot at the upper', 'class boundary', 'box plot: min, LQ,', 'median, UQ, max'], { hi: 0, size: 11.5 });
+  },
+};
+
+const GROUPS = [['Year 7', 80, COL.blue], ['Year 8', 60, COL.orange], ['Year 9', 40, COL.green], ['Year 10', 20, COL.purple]];
+M['m-sampling'] = {
+  title: 'Sampling methods', view: [600, 400], dur: 8,
+  choose: [{ k: 'm', label: 'Method', opts: [['rand', 'Simple random'], ['sys', 'Systematic'], ['strat', 'Stratified']] }],
+  sliders: [{ k: 'n', label: 'Sample size', min: 10, max: 50, step: 5, v: 20 }],
+  draw: ({ v, u }) => {
+    const pop = []; GROUPS.forEach(([g, c, col], gi) => { for (let i = 0; i < c; i++) pop.push(gi); });
+    const N = pop.length, n = v.n; let chosen = new Set();
+    if (v.m === 'rand') { const idx2 = pop.map((_, i) => i).sort((a, b) => rnd(a * 3.7 + n) - rnd(b * 3.7 + n)); idx2.slice(0, n).forEach((i) => chosen.add(i)); }
+    if (v.m === 'sys') { const k = N / n, st = Math.floor(rnd(n) * k); for (let i = 0; i < n; i++) chosen.add(Math.floor(st + i * k)); }
+    const quotas = GROUPS.map(([, c]) => (c / N) * n);
+    if (v.m === 'strat') { let off = 0; GROUPS.forEach(([, c], gi) => { const q = Math.round(quotas[gi]); const ids = Array.from({ length: c }, (_, i) => off + i).sort((a, b) => rnd(a * 1.3) - rnd(b * 1.3)); ids.slice(0, q).forEach((i) => chosen.add(i)); off += c; }); }
+    const reveal = sm(0, 0.6, u); let s = '', shown = 0;
+    pop.forEach((gi, i) => { const x = 40 + (i % 20) * 16, y = 40 + Math.floor(i / 20) * 26, on = chosen.has(i) && (shown++ / Math.max(1, chosen.size)) < reveal; s += dot(x, y, on ? 6.5 : 4.5, GROUPS[gi][2], on ? 'var(--ink)' : '') + (on ? `<circle cx="${x}" cy="${y}" r="9" fill="none" stroke="var(--ink)" stroke-width="1.4"/>` : ''); });
+    const cnt = GROUPS.map((_, gi) => [...chosen].filter((i) => pop[i] === gi).length);
+    const rows = v.m === 'rand' ? ['every member equally likely', '(number them, use random numbers)'] : v.m === 'sys' ? [`every ${fx(N / n, 2)}th member`, 'after a random start'] : ['each group in proportion:', ...GROUPS.map(([g, c], gi) => `${g}: ${c}/${N} × ${n} = ${fx(quotas[gi], 2)} → ${Math.round(quotas[gi])}`)];
+    return s + GROUPS.map(([g, c, col], gi) => dot(380, 52 + gi * 22, 5, col) + txt(392, 52 + gi * 22, `${g} (${c}) — sampled ${cnt[gi]}`, 11, INK, 'start')).join('') + panelCard(372, 150, 216, `population ${N}, sample ${n}`, rows, { size: 11.5 });
   },
 };
 
