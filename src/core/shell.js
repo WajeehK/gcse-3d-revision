@@ -8,7 +8,7 @@ const ICON = {
   user: '<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><circle cx="10" cy="7" r="3.2"/><path d="M3.8 16.5c.9-3 3.3-4.6 6.2-4.6s5.3 1.6 6.2 4.6"/></svg>',
 };
 export const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
-export const urlFor = (t) => (t.scene ? t.scene : `topic.html?id=${t.id}`);
+export const urlFor = (t) => `topic.html?id=${t.id}`;
 export const initials = (n) => String(n || '?').trim().split(/\s+/).slice(0, 2).map((w) => w[0]).join('').toUpperCase();
 
 /** Top bar actions (search + account menu), subject nav limited to the user's subjects, phone tab bar. */

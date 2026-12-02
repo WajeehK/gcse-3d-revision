@@ -11,12 +11,15 @@
  */
 import { esc } from './shell.js';
 
+let TW = 'Higher';
 const inline = (s) => esc(s)
+  .replace(/\[H\] /g, () => `<em class="flag">${TW} only</em> `)
   .replace(/\$([^$]+)\$/g, (_, t) => `<span class="tex">${t}</span>`)
   .replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>')
   .replace(/(^|[\s(])_([^_]+)_(?=[\s.,;:)]|$)/g, '$1<em>$2</em>');
 
 export function renderNotes(src, { figs = {}, course, tierWord = 'Higher' } = {}) {
+  TW = tierWord;
   const out = [], mistakes = [];
   let list = null, dl = null, para = [], ex = null, sec = 0;
   const flush = () => {

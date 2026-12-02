@@ -8,7 +8,7 @@ topbar() {
   done
   cat <<EOT
 <header class="topbar">
-  <a class="brand" href="./" aria-label="Folio home"><svg class="brand-mark" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8" fill="#1c2333"/><path d="M16 6l9 5v10l-9 5-9-5V11z" fill="none" stroke="#f4f0e7" stroke-width="1.6" stroke-linejoin="round"/><path d="M16 16l9-5M16 16v10M16 16l-9-5" stroke="#f4f0e7" stroke-width="1.2" opacity=".55"/><path d="M16 16l9-5v10l-9 5z" fill="var(--accent)"/></svg>Folio<small>3D revision</small></a>
+  <a class="brand" href="./" aria-label="Folio home"><svg class="brand-mark" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8" fill="#1c2333"/><path d="M16 6l9 5v10l-9 5-9-5V11z" fill="none" stroke="#f4f0e7" stroke-width="1.6" stroke-linejoin="round"/><path d="M16 16l9-5M16 16v10M16 16l-9-5" stroke="#f4f0e7" stroke-width="1.2" opacity=".55"/><path d="M16 16l9-5v10l-9 5z" fill="var(--accent)"/></svg>Folio<small>GCSE · IGCSE</small></a>
   <div class="crumbs"><span class="sep">/</span><span class="dot"></span><a class="subj" href="subject.html?s=$1">$2</a><span class="sep subj">/</span><b>$3</b></div>
   <nav class="subnav" aria-label="Subjects">$nav</nav>
 </header>
