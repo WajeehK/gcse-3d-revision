@@ -41,7 +41,8 @@ export function mountModel(col, cfg, notesRoot) {
   const sl = (cfg.sliders || []).map((s) => `<label class="m-sl"><span>${s.label}</span><input type="range" min="${s.min}" max="${s.max}" step="${s.step || 1}" value="${s.v}" data-k="${s.k}"><output data-o="${s.k}"></output></label>`).join('');
   const ch = (cfg.choose || []).map((c) => `<div class="m-ch" role="group" aria-label="${esc(c.label || c.k)}">${c.label ? `<span>${c.label}</span>` : ''}<div>${c.opts.map(([val, l]) => `<button type="button" data-c="${c.k}" data-val="${val}">${l}</button>`).join('')}</div></div>`).join('');
   const chips = Object.keys(parts).length && !cfg.noChips ? `<div class="m-chips">${Object.entries(parts).map(([k, p]) => `<button type="button" data-part="${k}">${esc(p.title)}</button>`).join('')}</div>` : '';
-  panel.innerHTML = `${ch}${sl ? `<div class="m-sls">${sl}</div>` : ''}${chips}<div class="m-out"></div>`;
+  const stepsH = steps.length ? `<div class="m-steps">${steps.map((st, i) => `<button type="button" data-step="${i}">${i + 1}. ${esc(st.short || st.label)}</button>`).join('')}</div>` : '';
+  panel.innerHTML = `${stepsH}${ch}${sl ? `<div class="m-sls">${sl}</div>` : ''}${chips}<div class="m-out"></div>`;
   if (!panel.textContent.trim() && !chips && !cfg.out) panel.remove();
   const outEl = $('.m-out');
 
@@ -53,6 +54,7 @@ export function mountModel(col, cfg, notesRoot) {
   };
   panel.addEventListener('input', (e) => { const k = e.target.dataset?.k; if (k) { v[k] = +e.target.value; cfg.onChange?.(S, k); sync(); } });
   panel.addEventListener('click', (e) => {
+    const sb = e.target.closest('[data-step]'); if (sb) { tl.set(chapters[+sb.dataset.step].t + 0.001); tl.play(); return; }
     const b = e.target.closest('[data-c]'); if (!b) return;
     const c = cfg.choose.find((x) => x.k === b.dataset.c);
     const opt = c.opts.find(([val]) => String(val) === b.dataset.val);
@@ -109,6 +111,7 @@ export function mountModel(col, cfg, notesRoot) {
     } else tilt.innerHTML = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(cfg.title || 'Interactive model')}">${cfg.draw(S)}</svg>`;
     if (active) { view.classList.add('has-on'); tilt.querySelectorAll(`[data-part="${active}"]`).forEach((e) => e.classList.add('on')); } else view.classList.remove('has-on');
     if (outEl && cfg.out) outEl.innerHTML = cfg.out(S).map(([k, x]) => `<span><i>${k}</i><b>${x}</b></span>`).join('');
+    if (steps.length) panel.querySelectorAll('[data-step]').forEach((b, i) => b.classList.toggle('on', i === S.step));
     const c = steps.length ? steps[S.step].info || '' : cfg.caption?.(S) || '';
     if (c !== lastCap) { cap.innerHTML = c; cap.classList.toggle('show', !!c); lastCap = c; }
   }

@@ -208,7 +208,7 @@ window.addEventListener('pointermove', (e) => {
   Object.assign(s, next);
   render();
 });
-window.addEventListener('pointerup', () => { if (drag) { drag = null; stage.controls.enabled = true; } });
+window.addEventListener('pointerup', () => { if (drag) { drag = null; stage.controls.enabled = true; setTimeout(() => { if (!drag) tl.play(); }, 4000); } });
 
 // ---------- hover links ----------
 linkTerms(stage, {
