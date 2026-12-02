@@ -181,9 +181,9 @@ M['bs-breakeven'] = {
   title: 'Break-even chart', view: [600, 400], dur: 6,
   sliders: [{ k: 'p', label: 'Selling price', min: 4, max: 20, step: 0.5, v: 10, fmt: (x) => gbp(x, 2) }, { k: 'vc', label: 'Variable cost per unit', min: 1, max: 12, step: 0.5, v: 4, fmt: (x) => gbp(x, 2) }, { k: 'fc', label: 'Fixed costs', min: 1000, max: 12000, step: 500, v: 6000, fmt: (x) => gbp(x) }, { k: 'q', label: 'Planned output', min: 0, max: 2000, step: 50, v: 1500 }],
   draw: ({ v }) => {
-    const qm = 2000, ym = 40, cpu = v.p - v.vc, be = cpu > 0 ? v.fc / cpu : Infinity;
+    const qm = 2000, ym = Math.max(10, Math.ceil(Math.max(v.p * qm, v.fc + v.vc * qm) / 5000) * 5), cpu = v.p - v.vc, be = cpu > 0 ? v.fc / cpu : Infinity;
     const TR = (q) => (v.p * q) / 1000, TC = (q) => (v.fc + v.vc * q) / 1000;
-    const G = grid({ x0: 0, x1: qm, y0: 0, y1: ym, box: [50, 20, 360, 320] }, { step: 250, lab: 500, ystep: 5, laby: 10, xl: 'output (units)', yl: '£000' });
+    const G = grid({ x0: 0, x1: qm, y0: 0, y1: ym, box: [50, 20, 360, 320] }, { step: 250, lab: 500, ystep: ym > 20 ? 5 : 2.5, laby: ym > 20 ? 10 : 5, xl: 'output (units)', yl: '£000' });
     let s = G.s;
     if (be < qm) {
       s += G.polyg([[0, TC(0)], [be, TC(be)], [0, 0]], 'none', 'rgba(229,72,77,.16)', 0);
@@ -194,7 +194,7 @@ M['bs-breakeven'] = {
     s += G.lbl([1900, v.fc / 1000], 'FC', -4, -10, '#6b7385', 'end');
     if (be < qm) s += G.seg([be, 0], [be, TR(be)], INK, 1.4, '4 3') + G.pt([be, TR(be)], INK, 6) + G.lbl([be, TR(be)], 'break-even', -10, -12, INK, 'end');
     s += G.seg([v.q, 0], [v.q, ym], COL.purple, 1.6, '2 3');
-    if (be < v.q) s += path(`M${G.X(be)} ${G.Y(2)} H${G.X(v.q)}`, COL.purple, 2) + txt((G.X(be) + G.X(v.q)) / 2, G.Y(3.6), 'margin of safety', 10, COL.purple, 'middle', 700);
+    if (be < v.q) s += path(`M${G.X(be)} ${G.Y(ym * 0.05)} H${G.X(v.q)}`, COL.purple, 2) + txt((G.X(be) + G.X(v.q)) / 2, G.Y(ym * 0.09), 'margin of safety', 10, COL.purple, 'middle', 700);
     const prof = v.p * v.q - (v.fc + v.vc * v.q);
     s += txt(430, 30, '— total revenue', 11, ACC, 'start', 700) + txt(430, 46, '— total costs', 11, COL.orange, 'start', 700) + txt(430, 62, '— fixed costs', 11, '#6b7385', 'start', 700);
     return s + panelCard(424, 84, 166, 'break-even', cpu > 0 ? [`contribution ${gbp(cpu, 2)}`, `${gbp(v.fc)} ÷ ${gbp(cpu, 2)}`, `= ${comma(Math.ceil(be - 1e-9))} units`, `margin of safety`, `${v.q - Math.ceil(be - 1e-9) >= 0 ? comma(v.q - Math.ceil(be - 1e-9)) : '−' + comma(Math.ceil(be - 1e-9) - v.q)} units`, `${prof >= 0 ? 'profit' : 'loss'} ${gbp(prof)}`] : ['price ≤ variable cost:', 'never breaks even'], { hi: 2, size: 11.5 });
