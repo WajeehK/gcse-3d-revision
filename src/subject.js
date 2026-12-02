@@ -3,7 +3,6 @@ import { TOPICS, SUBJECTS } from './data/index.js';
 import { courseFor, visible, boardInfo, tierLabels } from './core/store.js';
 import { tierBadges, kindBadge, boardBadges } from './core/ui.js';
 import { esc, urlFor } from './core/shell.js';
-import { mountMixed } from './core/questions.js';
 
 const id = new URLSearchParams(location.search).get('s') || 'maths';
 const sub = SUBJECTS.find((s) => s.id === id) || SUBJECTS[0];
@@ -14,7 +13,7 @@ initPage();
 document.querySelectorAll('.subnav a').forEach((a) => a.href.endsWith('s=' + sub.id) && a.setAttribute('aria-current', 'page'));
 document.getElementById('crumbs').innerHTML = `<span class="sep">/</span><span class="dot"></span><b>${sub.name}</b>`;
 
-let filter = new URLSearchParams(location.search).get('view') === 'questions' ? 'q' : 'all', showAll = false;
+let filter = 'all', showAll = false;
 const app = document.getElementById('app');
 function draw() {
   const s = courseFor(sub.id), b = boardInfo(s.board);
@@ -40,10 +39,9 @@ function draw() {
       ${s.mine ? '<a class="change" href="./#settings">Change board or tier</a>' : ''}
     </header>
     ${s.mine ? '' : `<div class="callout">${sub.name} isn’t one of your subjects, so every board’s topics are shown. <a href="./#settings">Add ${sub.name}</a></div>`}
-    <div class="filters"><div class="seg">${[['all', 'All topics'], ['3d', 'Interactive'], ['q', 'Questions']].map(([k, l]) => `<button type="button" data-f="${k}" aria-pressed="${filter === k}">${l}</button>`).join('')}</div>
+    <div class="filters"><div class="seg">${[['all', 'All topics'], ['3d', 'Interactive']].map(([k, l]) => `<button type="button" data-f="${k}" aria-pressed="${filter === k}">${l}</button>`).join('')}</div>
       ${hiddenCount ? `<label class="chk"><input type="checkbox" ${showAll ? 'checked' : ''} id="showall"> Also show ${hiddenCount} topic${hiddenCount > 1 ? 's' : ''} not on your course</label>` : ''}</div>
-    ${filter === 'q' ? '<section class="qs-mount qs-sub"></section>' : units || '<p class="empty">No topics match this filter.</p>'}`;
-  if (filter === 'q') mountMixed(app.querySelector('.qs-sub'), all.filter(keep), sub.id);
+    ${units || '<p class="empty">No topics match this filter.</p>'}`;
 }
 app.addEventListener('click', (e) => { const f = e.target.closest('[data-f]'); if (f) { filter = f.dataset.f; draw(); } });
 app.addEventListener('change', (e) => { if (e.target.id === 'showall') { showAll = e.target.checked; draw(); } });

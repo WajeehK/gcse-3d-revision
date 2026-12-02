@@ -6,6 +6,7 @@ const ICON = {
   search: '<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><circle cx="9" cy="9" r="5.5"/><path d="M13.2 13.2 17 17"/></svg>',
   home: '<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"><path d="M3.5 8.5 10 3.5l6.5 5V16a.5.5 0 0 1-.5.5h-4v-5h-4v5H4a.5.5 0 0 1-.5-.5z"/></svg>',
   user: '<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><circle cx="10" cy="7" r="3.2"/><path d="M3.8 16.5c.9-3 3.3-4.6 6.2-4.6s5.3 1.6 6.2 4.6"/></svg>',
+  questions: '<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="4.5" y="2.5" width="11" height="15" rx="2"/><path d="M7.5 7h5M7.5 10.5h5M7.5 14h3"/></svg>',
 };
 export const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
 export const urlFor = (t) => t.scene || `topic.html?id=${t.id}`;
@@ -38,12 +39,19 @@ export function initShell() {
   document.addEventListener('click', (e) => { if (!act.contains(e.target)) toggle(false); });
   menu.querySelector('[data-logout]').addEventListener('click', async () => { await auth.signOut(); location.href = './'; });
   if (!u.profile?.courses?.length) return;
+  const here = location.pathname.split('/').pop() || 'index.html';
+  const onHome = here === 'index.html' || here === '';
+  const onQ = here === 'questions.html';
+  const appnav = document.createElement('nav');
+  appnav.className = 'appnav';
+  appnav.setAttribute('aria-label', 'Sections');
+  appnav.innerHTML = `<a href="./"${onHome && location.hash !== '#settings' ? ' aria-current="page"' : ''}>Home</a><a href="questions.html"${onQ ? ' aria-current="page"' : ''}>Questions</a>`;
+  bar.querySelector('.brand')?.after(appnav);
   const tab = document.createElement('nav');
   tab.className = 'tabbar';
   tab.setAttribute('aria-label', 'App');
-  const here = location.pathname.split('/').pop() || 'index.html';
-  const onHome = here === 'index.html' || here === '';
   tab.innerHTML = `<a href="./" ${onHome && location.hash !== '#settings' ? 'aria-current="page"' : ''}>${ICON.home}<span>Home</span></a>
+    <a href="questions.html" ${onQ ? 'aria-current="page"' : ''}>${ICON.questions}<span>Questions</span></a>
     <button type="button" data-search>${ICON.search}<span>Search</span></button>
     <a href="./#settings" ${onHome && location.hash === '#settings' ? 'aria-current="page"' : ''}>${ICON.user}<span>Account</span></a>`;
   document.body.appendChild(tab);

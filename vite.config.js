@@ -5,7 +5,7 @@ export default defineConfig({
   base: './',
   build: {
     target: 'es2020',
-    rollupOptions: { input: { index: page('index'), maths: page('maths'), physics: page('physics'), chemistry: page('chemistry'), biology: page('biology'), subject: page('subject'), topic: page('topic') } },
+    rollupOptions: { input: { index: page('index'), maths: page('maths'), physics: page('physics'), chemistry: page('chemistry'), biology: page('biology'), subject: page('subject'), topic: page('topic'), questions: page('questions') } },
     chunkSizeWarningLimit: 900,
   },
 });

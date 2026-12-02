@@ -29,14 +29,14 @@ function examCard(q, i, tag = '') {
     <div class="xq-ms" hidden><p class="xq-h">${levels ? 'Indicative content' : 'Mark scheme'}</p><ul>${ms.map((p) => `<li>${inline(levels ? p.replace(/\s*\(1\)$/, '') : p)}</li>`).join('')}</ul>${levels ? `<p class="xq-h">Levels</p>${lv}` : ''}</div></li>`;
 }
 
-/** Render tabs + lists into el. items: {mcq:[[q,topic?]], exam:[[q,topic?]]} */
-function mount(el, { mcq, exam }, { title = 'Questions', note = '', onNew } = {}) {
-  let tab = 'mcq';
+/** Render lists into el. items: {mcq:[[q,topic?]], exam:[[q,topic?]]}. Pass only: 'mcq'|'exam' for a dedicated page (no type tabs). */
+export function mount(el, { mcq, exam }, { title = 'Questions', note = '', onNew, only } = {}) {
+  let tab = only || 'mcq';
   const tagFor = (t) => (t ? `<a class="q-topic" href="topic.html?id=${t.id}">${esc(t.title)}</a>` : '');
   const draw = () => {
     const totalMarks = exam.reduce((a, [q]) => a + q[0], 0);
-    el.innerHTML = `<div class="qs-head"><h2><span class="n">Q</span>${title}</h2>
-      <div class="seg" role="tablist">${[['mcq', `Multiple choice <i>${mcq.length}</i>`], ['exam', `Exam-style <i>${exam.length}</i>`]].map(([k, l]) => `<button type="button" role="tab" data-tab="${k}" aria-pressed="${tab === k}">${l}</button>`).join('')}</div></div>
+    const tabs = only ? '' : `<div class="qs-head">${title ? `<h2><span class="n">Q</span>${title}</h2>` : ''}<div class="seg" role="tablist">${[['mcq', `Multiple choice <i>${mcq.length}</i>`], ['exam', `Exam-style <i>${exam.length}</i>`]].map(([k, l]) => `<button type="button" role="tab" data-tab="${k}" aria-pressed="${tab === k}">${l}</button>`).join('')}</div></div>`;
+    el.innerHTML = `${tabs}
       ${note ? `<p class="qs-note">${note}</p>` : ''}
       ${tab === 'mcq' ? `<div class="qs-score"><span data-score>0 of ${mcq.length} answered</span><span class="qs-acts">${onNew ? '<button type="button" class="qs-reset" data-new>New set</button>' : ''}<button type="button" class="qs-reset" data-reset>Reset</button></span></div>
         <ol class="qs-list">${mcq.map(([q, t], i) => mcqCard(q, i, tagFor(t))).join('')}</ol>`
