@@ -343,7 +343,7 @@ M['gg-population'] = {
     s += path(`M${G.X(0)} ${G.Y(0)}` + Array.from({ length: 81 }, (_, k) => { const t = (k / 80) * u; return `L${G.X(t).toFixed(1)} ${G.Y(Math.min(BRx(t), 45)).toFixed(1)}`; }).join('') + Array.from({ length: 81 }, (_, k) => { const t = u - (k / 80) * u; return `L${G.X(t).toFixed(1)} ${G.Y(DR(t)).toFixed(1)}`; }).join('') + 'Z', 'none', 0, 'rgba(15,157,116,.15)');
     s += G.fn(BRx, '#cfc9ba', 1.4) + G.fn(DR, '#cfc9ba', 1.4) + G.fn(BRx, '#2f5bff', 3, 0, u) + G.fn(DR, BAD2, 3, 0, u);
     s += G.fn((t) => Math.min(44, POP(t) * 1.15), COL.purple, 2.4, 0, u);
-    s += txt(50, 62, '— birth rate', 11, '#2f5bff', 'start', 700) + txt(50, 78, '— death rate', 11, BAD2, 'start', 700) + txt(50, 94, '— total population', 11, COL.purple, 'start', 700) + txt(220, 338, 'shaded gap = natural increase', 10.5, '#0f9d74');
+    s += txt(50, 282, '— birth rate', 11, '#2f5bff', 'start', 700) + txt(50, 298, '— death rate', 11, BAD2, 'start', 700) + txt(50, 314, '— total population', 11, COL.purple, 'start', 700) + txt(220, 338, 'shaded gap = natural increase', 10.5, '#0f9d74');
     const shapes = { 1: [1, 0.78, 0.6, 0.45, 0.32, 0.2, 0.1, 0.04], 2: [1, 0.85, 0.7, 0.55, 0.4, 0.26, 0.14, 0.06], 3: [0.8, 0.78, 0.72, 0.62, 0.5, 0.36, 0.22, 0.1], 4: [0.6, 0.62, 0.64, 0.64, 0.6, 0.52, 0.4, 0.22], 5: [0.45, 0.5, 0.56, 0.62, 0.64, 0.6, 0.5, 0.32] }[st];
     const px = 500, by = 300;
     shapes.forEach((w, i) => { const y = by - i * 26, ww = w * 80; s += fill(px - ww, y - 22, ww - 1, 22, '#2f5bff', 2, 0.75) + fill(px + 1, y - 22, ww - 1, 22, BAD2, 2, 0.75); });
