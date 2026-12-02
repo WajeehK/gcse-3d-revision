@@ -18,4 +18,10 @@ export function initPage({ gate = true } = {}) {
   }
   initShell();
   renderTex();
+  const tid = document.body.dataset.topic, art = document.querySelector('article.notes');
+  if (tid && art) Promise.all([import('../data/index.js'), import('./questions.js')]).then(([{ TOPIC }, { mountTopicQuestions }]) => {
+    if (!TOPIC[tid]) return;
+    const el = document.createElement('section'); el.id = 'questions'; el.className = 'qs-mount'; art.appendChild(el);
+    mountTopicQuestions(el, TOPIC[tid]);
+  });
 }

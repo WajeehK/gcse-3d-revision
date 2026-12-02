@@ -5,6 +5,7 @@ import { boardBadges, tierBadges } from './core/ui.js';
 import { esc, urlFor } from './core/shell.js';
 import { renderNotes } from './core/notes.js';
 import { renderTex } from './core/page.js';
+import { mountTopicQuestions } from './core/questions.js';
 
 const id = new URLSearchParams(location.search).get('id');
 const t = TOPIC[id] || TOPICS[0];
@@ -36,15 +37,17 @@ function draw(notes, figs, model) {
   app.innerHTML = `${side}<article class="notes notes-page">
       <p class="eyebrow">${sub.name} · ${esc(t.unit)}</p>
       <h1>${esc(t.title)}</h1>
-      <div class="t-badges">${tierBadges(t, s)}${boardBadges(t, s)}</div>
+      <div class="t-badges">${tierBadges(t, s)}${boardBadges(t, s)}<a class="q-jump" href="#questions">Practice questions ↓</a></div>
       ${visible(t, s) ? '' : '<div class="callout warn"><strong>Not on your course.</strong> Your board or tier doesn’t examine this topic. It’s shown for reference.</div>'}
       <div class="summary-card"><p class="eq-h">At a glance</p><ul>${pts.map((p) => `<li>${esc(p.text)}${p.higher ? `<em class="flag">${tierWord}</em>` : ''}</li>`).join('')}</ul></div>
       ${eqs}
       <div class="note-body">${fig0}${body || ''}</div>
       ${t.tip && !notes ? `<div class="callout tip"><strong>Exam tip</strong> ${esc(t.tip)}</div>` : ''}
+      <section class="qs-mount" id="questions"></section>
       <nav class="pager">${prev ? `<a href="${urlFor(prev)}"><span>← Previous</span>${esc(prev.title)}</a>` : '<span></span>'}${next ? `<a class="nx" href="${urlFor(next)}"><span>Next →</span>${esc(next.title)}</a>` : ''}</nav>
     </article>${model ? '<div class="stage-col"></div>' : ''}`;
   renderTex(app);
+  mountTopicQuestions(app.querySelector('.qs-mount'), t);
   if (model) import('./models/engine.js').then(({ mountModel }) => mountModel(app.querySelector('.stage-col'), model, app.querySelector('.note-body')));
 }
 const pending = Promise.all([load(NOTES, `./notes/${t.subject}.js`), load(FIGS, `./viz/${t.subject}.js`), t.model ? load(MODELS, `./models/${t.subject}.js`) : Promise.resolve({})]);

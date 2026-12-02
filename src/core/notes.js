@@ -13,7 +13,7 @@
 import { esc } from './shell.js';
 
 let TW = 'Higher';
-const inline = (s) => esc(s)
+export const inline = (s) => esc(s)
   .replace(/\[H\] /g, () => `<em class="flag">${TW} only</em> `)
   .replace(/\$([^$]+)\$/g, (_, t) => `<span class="tex">${t}</span>`)
   .replace(/@@([^@]+)@@/g, '<code>$1</code>')
