@@ -18,7 +18,7 @@ export const COL = { blue: '#2f5bff', red: '#e5484d', green: '#0f9d74', orange: 
 
 /** Graph card. o: {x,y,w,h,x0,x1,y0,y1,xl,yl,xt,yt,fns:[[fn,cls]],pts:[[x,y]],lines:[[pts,cls]],title} */
 export function plot(o) {
-  const pad = { l: 40, r: 16, t: o.title ? 30 : 18, b: 30 };
+  const pad = { l: 40, r: 16, t: o.title ? 44 : 20, b: 30 };
   const m = axes({ x: o.x + pad.l, y: o.y + pad.t, w: o.w - pad.l - pad.r, h: o.h - pad.t - pad.b, x0: o.x0 ?? 0, x1: o.x1, y0: o.y0 ?? 0, y1: o.y1, xl: o.xl, yl: o.yl, xt: o.xt, yt: o.yt, origin: o.origin });
   let s = card(o.x, o.y, o.w, o.h) + (o.title ? T(o.x + 12, o.y + 14, o.title, 'mono', 'start') : '') + m.s;
   for (const [ps, c] of o.lines || []) s += pl(ps.map(([a, b]) => [m.X(a), m.Y(clamp(b, o.y0 ?? 0, o.y1))]), c || 'acc');
