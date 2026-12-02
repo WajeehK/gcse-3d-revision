@@ -7,6 +7,7 @@
  *   !ex Title … !end      worked example (Q: / A: lines are styled)
  *   !tip text             exam tip callout
  *   !! text               common mistake (collected into a box at the end)
+ *   ~~~ … ~~~ code block    > quotation    @@code@@ inline code
  *   [H] / [S] prefix      Higher-only / separate-science-only block
  */
 import { esc } from './shell.js';
@@ -15,6 +16,7 @@ let TW = 'Higher';
 const inline = (s) => esc(s)
   .replace(/\[H\] /g, () => `<em class="flag">${TW} only</em> `)
   .replace(/\$([^$]+)\$/g, (_, t) => `<span class="tex">${t}</span>`)
+  .replace(/@@([^@]+)@@/g, '<code>$1</code>')
   .replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>')
   .replace(/(^|[\s(])_([^_]+)_(?=[\s.,;:)]|$)/g, '$1<em>$2</em>');
 
@@ -33,8 +35,12 @@ export function renderNotes(src, { figs = {}, course, tierWord = 'Higher' } = {}
     return { line, h, s };
   };
   const tag = (h, s) => (h ? `<em class="flag">${tierWord} only</em>` : '') + (s ? '<em class="flag">Separate science</em>' : '');
+  let code = null;
   for (const raw of src.trim().split('\n')) {
+    if (raw.trim() === '~~~') { if (code) { (ex || out).push(`<pre class="code">${esc(code.join('\n'))}</pre>`); code = null; } else { flush(); code = []; } continue; }
+    if (code) { code.push(raw.replace(/\s+$/, '')); continue; }
     let { line, h, s } = flags(raw.trim());
+    if (line.startsWith('> ')) { flush(); (ex || out).push(`<blockquote class="quote">${inline(line.slice(2))}</blockquote>`); continue; }
     if (s && course && !course.separate) continue;
     if (!line) { flush(); continue; }
     if (line === '!end') { flush(); out.push(`<div class="ex"><p class="ex-h"><span>Worked example</span>${inline(ex.title)}</p>${ex.join('')}</div>`); ex = null; continue; }

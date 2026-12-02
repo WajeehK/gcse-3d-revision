@@ -905,3 +905,7 @@ p.flagged { padding-left: 12px; border-left: 2px solid var(--accent-soft); }
 .m-html .legend { display: flex; flex-wrap: wrap; gap: 6px 14px; font: 500 12px/1.4 var(--sans); color: var(--ink-2); margin: 0 0 12px; }
 .m-html .legend i { display: inline-block; width: 10px; height: 10px; border-radius: 3px; margin-right: 5px; background: var(--c); vertical-align: -1px; }
 @media (max-width: 960px) { .m-html { font-size: 15px; padding: 4px 12px 70px; } }
+
+.notes pre.code { font: 400 13.5px/1.6 var(--mono); background: #f4f1ea; border: 1px solid #e4dfd3; border-radius: 10px; padding: 12px 14px; overflow-x: auto; margin: 14px 0; color: var(--ink); white-space: pre; }
+.notes code { font: 400 .88em var(--mono); background: #f1ede4; padding: 1px 5px; border-radius: 4px; }
+.notes blockquote.quote { margin: 14px 0; padding: 4px 0 4px 16px; border-left: 3px solid var(--accent); font: italic 400 17px/1.6 var(--serif); color: var(--ink-2); }
