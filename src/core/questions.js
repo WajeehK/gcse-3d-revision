@@ -24,9 +24,9 @@ function examCard(q, i, tag = '') {
   const [marks, stem, ms, levels] = q;
   const lv = levels ? `<div class="tbl"><table><thead><tr><th>Level</th><th>Descriptor</th></tr></thead><tbody>${levels.map(([a, b]) => `<tr><td>${inline(a)}</td><td>${inline(b)}</td></tr>`).join('')}</tbody></table></div>` : '';
   return `<li class="xq"><div class="xq-top"><span class="q-n">${i + 1}</span>${tag}<span class="xq-m">${marks} mark${marks > 1 ? 's' : ''}</span></div>
-    <div class="xq-stem">${renderNotes(stem)}</div>
+    <div class="xq-stem">${renderNotes(stem).replace(/<\/blockquote>\s*<blockquote class="quote">/g, '<br>')}</div>
     <button type="button" class="xq-show" aria-expanded="false">Show mark scheme</button>
-    <div class="xq-ms" hidden><p class="xq-h">${levels ? 'Indicative content' : 'Mark scheme'}</p><ul>${ms.map((p) => `<li>${inline(p)}</li>`).join('')}</ul>${levels ? `<p class="xq-h">Levels</p>${lv}` : ''}</div></li>`;
+    <div class="xq-ms" hidden><p class="xq-h">${levels ? 'Indicative content' : 'Mark scheme'}</p><ul>${ms.map((p) => `<li>${inline(levels ? p.replace(/\s*\(1\)$/, '') : p)}</li>`).join('')}</ul>${levels ? `<p class="xq-h">Levels</p>${lv}` : ''}</div></li>`;
 }
 
 /** Render tabs + lists into el. items: {mcq:[[q,topic?]], exam:[[q,topic?]]} */
