@@ -15,5 +15,5 @@ export function tierBadges(t, s = courseFor(t.subject)) {
   if (t.separate) out.push('<i class="tb">Separate only</i>');
   return out.join('');
 }
-export const kindBadge = (t) => (t.scene ? '<i class="kind k3d">3D model</i>' : '<i class="kind">Notes</i>');
+export const kindBadge = (t) => (t.model ? `<i class="kind k3d">${t.scene ? '3D model' : 'Interactive'}</i>` : '<i class="kind">Notes</i>');
 export const accentOf = (s) => ACCENT[s];

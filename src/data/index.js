@@ -12,6 +12,7 @@ export const BOARDS = [
   { id: 'cie', k: 'C', short: 'Cambridge', name: 'Cambridge IGCSE', igcse: true },
 ];
 const byKey = Object.fromEntries(BOARDS.map((b) => [b.k, b.id]));
+import { MODEL_IDS } from '../models/ids.js';
 export const SUBJECTS = [maths, physics, chemistry, biology].map((s) => ({ id: s.id, name: s.name, units: s.units.map((u) => u[0]) }));
 export const ACCENT = { maths: '#2f5bff', physics: '#ff5a36', chemistry: '#0f9d74', biology: '#c2417f' };
 
@@ -32,7 +33,7 @@ for (const s of [maths, physics, chemistry, biology]) {
         id, subject: s.id, unit, title,
         boards: (boards || 'AEOWIC').split('').map((k) => byKey[k]),
         higher: flags.includes('h'), separate: flags.includes('s'),
-        keyPoints: kp.map(point), equations: eq || [], tip, scene: scene || null,
+        keyPoints: kp.map(point), equations: eq || [], tip, scene: scene || null, model: !!scene || MODEL_IDS.includes(id),
       });
     }
   }

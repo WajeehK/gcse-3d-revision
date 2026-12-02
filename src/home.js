@@ -128,13 +128,13 @@ function viewDashboard(u) {
   const cards = mine.map(({ subject, course }) => {
     const s = SUBJECTS.find((x) => x.id === subject), cf = courseFor(subject);
     const list = TOPICS.filter((t) => t.subject === subject && visible(t, cf));
-    const units = new Set(list.map((t) => t.unit)).size, n3 = list.filter((t) => t.scene).length;
+    const units = new Set(list.map((t) => t.unit)).size, n3 = list.filter((t) => t.model).length;
     return `<a class="scard s-${subject}" href="subject.html?s=${subject}">
       <div class="scard-art">${ART[subject]}</div>
       <div class="scard-body"><span class="scard-board">${esc(boardInfo(course.board).name)}</span>
         <h2>${course.subject === 'combined' ? `<small>Combined Science</small>` : ''}${s.name}</h2>
         <p class="scard-meta"><span>${tierName(course)} tier</span></p>
-        <div class="scard-foot"><span>${list.length} topics · ${units} units${n3 ? ` · ${n3} in 3D` : ''}</span><span class="go">→</span></div></div></a>`;
+        <div class="scard-foot"><span>${list.length} topics · ${units} units${n3 ? ` · ${n3} interactive` : ''}</span><span class="go">→</span></div></div></a>`;
   }).join('');
   app.innerHTML = `<section class="home-dash">
     <header class="dash-head"><div><p class="eyebrow">${today}</p><h1>${greeting()}, ${esc(u.name.split(' ')[0])}</h1></div>

@@ -8,7 +8,7 @@ const ICON = {
   user: '<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><circle cx="10" cy="7" r="3.2"/><path d="M3.8 16.5c.9-3 3.3-4.6 6.2-4.6s5.3 1.6 6.2 4.6"/></svg>',
 };
 export const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
-export const urlFor = (t) => `topic.html?id=${t.id}`;
+export const urlFor = (t) => t.scene || `topic.html?id=${t.id}`;
 export const initials = (n) => String(n || '?').trim().split(/\s+/).slice(0, 2).map((w) => w[0]).join('').toUpperCase();
 
 /** Top bar actions (search + account menu), subject nav limited to the user's subjects, phone tab bar. */
@@ -95,7 +95,7 @@ export function openSearch() {
       if (!items.length) { res.innerHTML = '<p class="sm-none">No topics match. Try a shorter word.</p>'; return; }
       sel = Math.min(sel, items.length - 1);
       res.innerHTML = items.map(({ t, onBoard }, i) => `<a class="sm-item${i === sel ? ' sel' : ''}${onBoard ? '' : ' off'}" href="${urlFor(t)}" role="option" style="--c:${ACCENT[t.subject]}">
-        <span class="sm-meta"><i></i>${t.subject[0].toUpperCase() + t.subject.slice(1)} · ${esc(t.unit)}${t.scene ? ' · <b>3D</b>' : ''}${onBoard ? '' : ' · not on your course'}</span>
+        <span class="sm-meta"><i></i>${t.subject[0].toUpperCase() + t.subject.slice(1)} · ${esc(t.unit)}${t.model ? ' · <b>Interactive</b>' : ''}${onBoard ? '' : ' · not on your course'}</span>
         <span class="sm-title">${esc(t.title)}</span><span class="sm-snip">${esc(snippet(t, words))}</span></a>`).join('');
     };
     input.addEventListener('input', () => { sel = 0; draw(); });

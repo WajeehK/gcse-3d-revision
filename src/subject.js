@@ -20,7 +20,7 @@ function draw() {
   const all = TOPICS.filter((t) => t.subject === sub.id);
   const mine = all.filter((t) => visible(t, s));
   const hiddenCount = all.length - mine.length;
-  const keep = (t) => (showAll || visible(t, s)) && (filter === 'all' || t.scene);
+  const keep = (t) => (showAll || visible(t, s)) && (filter === 'all' || t.model);
   let n = 0;
   const units = sub.units.map((u) => {
     const list = all.filter((t) => t.unit === u && keep(t));
@@ -39,7 +39,7 @@ function draw() {
       ${s.mine ? '<a class="change" href="./#settings">Change board or tier</a>' : ''}
     </header>
     ${s.mine ? '' : `<div class="callout">${sub.name} isn’t one of your subjects, so every board’s topics are shown. <a href="./#settings">Add ${sub.name}</a></div>`}
-    <div class="filters"><div class="seg">${[['all', 'All topics'], ['3d', 'With 3D model']].map(([k, l]) => `<button type="button" data-f="${k}" aria-pressed="${filter === k}">${l}</button>`).join('')}</div>
+    <div class="filters"><div class="seg">${[['all', 'All topics'], ['3d', 'Interactive']].map(([k, l]) => `<button type="button" data-f="${k}" aria-pressed="${filter === k}">${l}</button>`).join('')}</div>
       ${hiddenCount ? `<label class="chk"><input type="checkbox" ${showAll ? 'checked' : ''} id="showall"> Also show ${hiddenCount} topic${hiddenCount > 1 ? 's' : ''} not on your course</label>` : ''}</div>
     ${units || '<p class="empty">No topics match this filter.</p>'}`;
 }
