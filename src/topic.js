@@ -8,7 +8,7 @@ import { renderTex } from './core/page.js';
 
 const id = new URLSearchParams(location.search).get('id');
 const t = TOPIC[id] || TOPICS[0];
-if (t.scene) { location.replace(t.scene); throw new Error('bespoke scene page'); }
+if (t.scene) location.replace(t.scene);
 const sub = SUBJECTS.find((s) => s.id === t.subject);
 document.body.classList.add('s-' + t.subject);
 document.title = `${t.title} · ${sub.name} · Folio`;
