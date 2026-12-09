@@ -2,6 +2,8 @@ import '../style.css';
 import { initShell } from './shell.js';
 import { auth } from './auth.js';
 
+if (import.meta.env.PROD && 'serviceWorker' in navigator) addEventListener('load', () => navigator.serviceWorker.register('./sw.js').catch(() => {}));
+
 export function renderTex(root = document) {
   const tex = root.querySelectorAll('.tex:not([data-done])');
   if (!tex.length) return;
