@@ -4,6 +4,7 @@ import { courseFor, visible, boardInfo, tierName, hasTier, mySubjects } from './
 import { esc, urlFor } from './core/shell.js';
 import { ART } from './core/art.js';
 import { loadQuestions, mount } from './core/questions.js';
+import { topicStats, subjectStats, mistakes, bar } from './core/progress.js';
 
 initPage();
 const app = document.getElementById('app');
@@ -13,6 +14,8 @@ const sid = params.get('s');
 const tid = params.get('id');
 const type = params.get('type') === 'exam' ? 'exam' : params.get('type') === 'mcq' ? 'mcq' : '';
 const mixed = params.get('mixed') === '1';
+const retry = params.get('retry') === '1';
+const showAll = params.get('all') === '1';
 
 const sub = sid ? SUBJECTS.find((s) => s.id === sid) : null;
 if (sub) document.body.classList.add('s-' + sub.id);
@@ -50,6 +53,7 @@ async function viewHome() {
       <div class="scard-body"><span class="scard-board">${esc(boardInfo(course.board).name)}</span>
         <h2>${course.subject === 'combined' ? `<small>Combined Science</small>` : ''}${s.name}</h2>
         <p class="scard-meta"><span>${hasTier(subject) ? tierName(course) + ' tier' : 'No tiers: one paper for everyone'}</span></p>
+        <div class="scard-prog">${bar(subjectStats(list, q))}</div>
         <div class="scard-foot"><span>${n} topics · ${mcq} MCQs · ${exam} exam</span><span class="go">→</span></div></div></a>`;
   }).join('');
   app.innerHTML = `<section class="home-dash">
@@ -66,8 +70,10 @@ async function viewSubject() {
   document.title = `${sub.name} questions · Folio`;
   setCrumbs([{ href: 'questions.html', label: 'Questions' }, { label: sub.name }]);
   const all = TOPICS.filter((t) => t.subject === sub.id);
-  const mine = all.filter((t) => visible(t, s));
+  const mine = all.filter((t) => showAll || visible(t, s));
+  const hidden = all.length - all.filter((t) => visible(t, s)).length;
   const q = await loadQuestions(sub.id);
+  const wrong = mistakes(mine, q), nWrong = wrong.mcq.length + wrong.exam.length, sst = subjectStats(mine, q);
   const count = (t) => (q[t.id] ? { mcq: q[t.id].mcq.length, exam: q[t.id].exam.length } : null);
   let mcq = 0, exam = 0;
   mine.forEach((t) => { const c = count(t); if (c) { mcq += c.mcq; exam += c.exam; } });
@@ -79,7 +85,7 @@ async function viewSubject() {
     return `<section class="unit"><h2><span class="n">${String(n).padStart(2, '0')}</span>${esc(u)}<small>${list.length} topic${list.length > 1 ? 's' : ''}</small></h2>
       <div class="rows">${list.map((t) => {
         const c = count(t);
-        return `<div class="qrow"><span class="tr-main"><span class="tr-title">${esc(t.title)}</span></span>${typeBtns(`questions.html?s=${sub.id}&id=${t.id}`, c.mcq, c.exam)}</div>`;
+        return `<div class="qrow${visible(t, s) ? '' : ' off'}"><span class="tr-main"><span class="tr-title">${esc(t.title)}</span>${bar(topicStats(t.id, q[t.id]))}</span>${typeBtns(`questions.html?s=${sub.id}&id=${t.id}`, c.mcq, c.exam)}</div>`;
       }).join('')}</div></section>`;
   }).join('');
   app.innerHTML = `<section class="qhub-sub">
@@ -88,6 +94,9 @@ async function viewSubject() {
       <p class="eyebrow">${s.mine ? `${esc(b.name)}${s.tiered !== false ? ' · ' + (s.higher ? (s.board === 'cie' ? 'Extended' : 'Higher') : (s.board === 'cie' ? 'Core' : 'Foundation')) : ''}${s.combined ? ' · Combined Science' : ''}` : 'All boards'}</p>
       <h1>${sub.name}</h1>
       <p class="lede">${mine.length} topics · ${mcq} multiple-choice · ${exam} exam-style questions.</p></div></header>
+    <div class="q-overview"><div><span class="qo-k">Your progress</span><b>${sst.done} / ${sst.total}</b><small>questions attempted</small></div><div><span class="qo-k">Score</span><b>${sst.done ? sst.pct + '%' : '—'}</b><small>on attempted questions</small></div>
+      <div class="qo-acts">${nWrong ? `<a class="pill solid" href="questions.html?s=${sub.id}&retry=1&type=${wrong.mcq.length ? 'mcq' : 'exam'}">Retry my mistakes <i>${nWrong}</i></a>` : '<span class="pill" aria-disabled="true">No mistakes to retry</span>'}<a class="pill" href="mock.html?s=${sub.id}">Mock paper</a><a class="pill" href="cards.html?s=${sub.id}">Flashcards</a></div></div>
+    ${hidden ? `<label class="chk q-all"><input type="checkbox" ${showAll ? 'checked' : ''} onchange="location.search='s=${sub.id}'+(this.checked?'&all=1':'')"> Also show ${hidden} topic${hidden > 1 ? 's' : ''} not on your exam board or tier</label>` : ''}
     <div class="qrow qrow-mixed"><span class="tr-main"><span class="tr-title">Mixed practice</span>
       <span class="tr-badges"><i class="kind">Random set from across the course</i></span></span>${typeBtns(`questions.html?s=${sub.id}&mixed=1`, mcq, exam)}</div>
     ${units}
@@ -103,7 +112,16 @@ async function viewPractice() {
   const kind = isExam ? 'Exam-style questions' : 'Multiple choice';
   let title, unit, items, note, onNew, back, notesHref = '';
 
-  if (mixed) {
+  if (retry) {
+    title = 'Retry my mistakes';
+    unit = sub.name;
+    const pick = () => mistakes(topics, qall);
+    items = pick(); onNew = null;
+    note = `Questions you got wrong last time. Get one right and it leaves this list.`;
+    back = `questions.html?s=${sub.id}`;
+    document.title = `Retry my mistakes · ${sub.name} · Folio`;
+    setCrumbs([{ href: 'questions.html', label: 'Questions' }, { href: back, label: sub.name }, { label: 'Mistakes' }]);
+  } else if (mixed) {
     title = 'Mixed practice';
     unit = sub.name;
     const pick = () => {
@@ -138,7 +156,7 @@ async function viewPractice() {
 
   const other = isExam ? 'mcq' : 'exam';
   const otherLabel = isExam ? 'Multiple-choice questions' : 'Exam-style questions';
-  const otherHref = mixed ? `questions.html?s=${sub.id}&mixed=1&type=${other}` : `questions.html?s=${sub.id}&id=${tid}&type=${other}`;
+  const otherHref = retry ? `questions.html?s=${sub.id}&retry=1&type=${other}` : mixed ? `questions.html?s=${sub.id}&mixed=1&type=${other}` : `questions.html?s=${sub.id}&id=${tid}&type=${other}`;
   const n = isExam ? items.exam.length : items.mcq.length;
   const marks = isExam ? items.exam.reduce((a, [q]) => a + q[0], 0) : 0;
   const lede = isExam
@@ -155,9 +173,9 @@ async function viewPractice() {
     </header>
     <section class="qs qs-page"></section>
   </section>`;
-  mount(app.querySelector('.qs-page'), items, { only: type, onNew });
+  mount(app.querySelector('.qs-page'), items, { only: type, onNew, topic: tid ? TOPIC[tid] : null });
 }
 
 if (!sub) viewHome();
-else if (type && (mixed || tid)) viewPractice();
+else if (type && (mixed || tid || retry)) viewPractice();
 else if (sub) viewSubject();

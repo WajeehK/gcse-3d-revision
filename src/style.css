@@ -1073,3 +1073,40 @@ p.flagged { padding-left: 12px; border-left: 2px solid var(--accent-soft); }
   .unit h2 { padding: 13px 14px; font-size: 18px; }
   .trow, .qrow { padding: 12px 14px; }
 }
+
+/* ───────── progress ───────── */
+.prog { display: inline-flex; align-items: center; gap: 8px; font: 500 12px/1 var(--sans); color: var(--ink-3); margin-top: 6px; }
+.prog-bar { width: 96px; height: 6px; border-radius: 99px; background: var(--rule); overflow: hidden; }
+.prog-bar i { display: block; height: 100%; border-radius: inherit; background: var(--accent); }
+.prog-bar i.good { background: #0f9d74; } .prog-bar i.mid { background: #d99a00; } .prog-bar i.low { background: #d6453d; }
+.prog b { color: var(--ink); font-weight: 600; }
+.prog-none { font-size: 11.5px; }
+.qrow .tr-main { display: grid; }
+.qrow.off { opacity: .55; }
+.scard-prog { margin-top: 8px; } .scard-prog .prog-bar { width: 120px; }
+.q-overview { display: grid; grid-template-columns: auto auto 1fr; gap: 28px; align-items: center; background: var(--card); border: 1px solid var(--rule); border-radius: 16px; box-shadow: var(--shadow); padding: 16px 20px; margin: 22px 0 6px; }
+.q-overview > div:not(.qo-acts) { display: grid; gap: 3px; }
+.qo-k { font: 600 11px/1 var(--sans); letter-spacing: .07em; text-transform: uppercase; color: var(--ink-3); }
+.q-overview b { font: 500 26px/1.1 var(--serif); }
+.q-overview small { font-size: 12px; color: var(--ink-3); }
+.qo-acts { display: flex; gap: 8px; justify-content: flex-end; flex-wrap: wrap; }
+.pill i { font-style: normal; font-size: 11px; padding: 2px 6px; border-radius: 99px; background: rgba(255,255,255,.18); }
+.pill[aria-disabled] { color: var(--ink-3); cursor: default; } .pill[aria-disabled]:hover { border-color: var(--rule-2); color: var(--ink-3); }
+.q-all { display: flex; margin: 14px 0 0; }
+@media (max-width: 700px) { .q-overview { grid-template-columns: 1fr 1fr; gap: 16px; } .qo-acts { grid-column: 1 / -1; justify-content: flex-start; } }
+/* exam self-marking */
+.xq-ans { width: 100%; margin: 12px 0 10px; padding: 12px 14px; border: 1px solid var(--rule-2); border-radius: 12px; background: var(--paper); font: 400 15px/1.55 var(--sans); color: var(--ink); resize: vertical; }
+.xq-ans:focus { outline: 2px solid color-mix(in srgb, var(--accent) 40%, transparent); outline-offset: 1px; border-color: var(--accent); }
+.xq-bar { display: flex; align-items: center; gap: 12px; }
+.xq-prev { font-size: 12.5px; color: var(--ink-3); }
+.xq-h span { float: right; font: 400 12px/1.4 var(--sans); text-transform: none; letter-spacing: 0; color: var(--ink-3); }
+.xq-pts { list-style: none; padding: 0; margin: 6px 0 0; display: grid; gap: 2px; }
+.xq-pts label { display: flex; gap: 10px; align-items: flex-start; padding: 7px 8px; border-radius: 8px; cursor: pointer; }
+.xq-pts label:hover { background: rgba(28,35,51,.04); }
+.xq-pts input { margin-top: 4px; accent-color: #0f9d74; width: 16px; height: 16px; flex: none; }
+.xq-pts input:checked + span { color: var(--ink); }
+.xq-self { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--rule); font-size: 13px; color: var(--ink-2); }
+.xq-marks { display: inline-flex; gap: 4px; flex-wrap: wrap; }
+.xq-marks button { appearance: none; min-width: 34px; height: 34px; border-radius: 9px; border: 1px solid var(--rule-2); background: var(--card); font: 600 13px/1 var(--sans); color: var(--ink); cursor: pointer; }
+.xq-marks button[aria-pressed="true"] { background: var(--ink); border-color: var(--ink); color: var(--paper); }
+.xq-of { color: var(--ink-3); }
