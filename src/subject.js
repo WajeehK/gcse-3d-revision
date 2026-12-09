@@ -13,6 +13,8 @@ initPage();
 document.querySelectorAll('.subnav a').forEach((a) => a.href.endsWith('s=' + sub.id) && a.setAttribute('aria-current', 'page'));
 document.getElementById('crumbs').innerHTML = `<span class="sep">/</span><span class="dot"></span><b>${sub.name}</b>`;
 
+const NOTE_I = '<svg width="14" height="14" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M5 3h7l3 3v11H5z"/><path d="M8 9h4M8 12h4"/></svg>';
+const Q_I = '<svg width="14" height="14" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><circle cx="10" cy="10" r="7"/><path d="M8 8a2 2 0 1 1 2.6 1.9c-.4.2-.6.5-.6 1V12M10 14.5v.01"/></svg>';
 let filter = 'all', showAll = false;
 const app = document.getElementById('app');
 function draw() {
@@ -28,7 +30,7 @@ function draw() {
     n++;
     return `<section class="unit"><h2><span class="n">${String(n).padStart(2, '0')}</span>${esc(u)}<small>${list.length} topic${list.length > 1 ? 's' : ''}</small></h2><div class="rows">${list.map((t) => {
       const vis = visible(t, s);
-      return `<a class="trow${vis ? '' : ' off'}" href="${urlFor(t)}"><span class="tr-main"><span class="tr-title">${esc(t.title)}</span><span class="tr-badges">${kindBadge(t)}${tierBadges(t, s)}${vis ? '' : boardBadges(t, s)}</span></span><span class="tr-go">→</span></a>`;
+      return `<div class="trow-wrap" data-t="${t.id}"><a class="trow${vis ? '' : ' off'}" href="${urlFor(t)}"><span class="tr-main"><span class="tr-title">${esc(t.title)}</span><span class="tr-badges">${kindBadge(t)}${tierBadges(t, s)}${vis ? '' : boardBadges(t, s)}</span></span></a><span class="tr-acts"><a class="pill" href="${urlFor(t)}" aria-label="Revision notes">${NOTE_I}<span>Notes</span></a><a class="pill" href="questions.html?s=${sub.id}&id=${t.id}&type=mcq" aria-label="Questions">${Q_I}<span>Questions</span></a></span></div>`;
     }).join('')}</div></section>`;
   }).join('');
   const tier = s.tiered === false ? 'all content' : tierLabels(s.board)[s.higher ? 1 : 0];
