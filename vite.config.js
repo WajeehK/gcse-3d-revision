@@ -9,7 +9,7 @@ const serviceWorker = () => ({
   apply: 'build',
   generateBundle(_, bundle) {
     const files = Object.keys(bundle).filter((f) => !/KaTeX_.*\.(ttf|woff)$/.test(f)).concat(['manifest.webmanifest', 'favicon.svg', 'icon-192.png', 'icon-512.png']).sort();
-    const version = createHash('sha1').update(files.join('|')).digest('hex').slice(0, 10);
+    const version = createHash('sha1').update(files.join('|') + '|dev1').digest('hex').slice(0, 10);
     const src = readFileSync(resolve(import.meta.dirname, 'sw-template.js'), 'utf8').replace('__VERSION__', version).replace('__FILES__', JSON.stringify(files));
     this.emitFile({ type: 'asset', fileName: 'sw.js', source: src });
   },

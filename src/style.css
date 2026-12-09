@@ -1188,3 +1188,21 @@ p.flagged { padding-left: 12px; border-left: 2px solid var(--accent-soft); }
 [data-theme="dark"] .q-opt.picked { background: color-mix(in srgb, var(--accent) 12%, var(--card)); border-color: var(--ink); }
 [data-theme="dark"] .mcq .q-opt.is-ok { background: color-mix(in srgb, #0f9d74 18%, var(--card)); border-color: #0f9d74; }
 [data-theme="dark"] .mcq .q-opt.is-no { background: color-mix(in srgb, #d6453d 16%, var(--card)); border-color: #d6453d; }
+
+/* ───────── dev ───────── */
+.auth-card .dev-link { appearance: none; display: block; margin: 18px auto -6px; padding: 6px 10px; border: 0; background: none; font: 400 12px/1 var(--sans); color: var(--ink-3); opacity: .55; cursor: pointer; letter-spacing: .02em; transition: opacity .2s; }
+.auth-card .dev-link:hover, .auth-card .dev-link:focus-visible { opacity: 1; }
+.dev-modal { position: fixed; inset: 0; z-index: 120; display: none; }
+.dev-modal.open { display: block; }
+.dev-card { position: relative; margin: 14vh auto 0; width: min(400px, calc(100% - 32px)); max-height: 80svh; overflow: auto; background: var(--card); border: 1px solid var(--rule-2); border-radius: 18px; box-shadow: 0 30px 80px -20px rgba(28,35,51,.45); padding: 22px 22px 18px; }
+.dev-panel .dev-card { width: min(480px, calc(100% - 32px)); margin-top: 8vh; }
+.dev-card h2 { font: 500 24px/1.2 var(--serif); margin: 0 0 16px; }
+.dev-card .eyebrow { margin-bottom: 8px; }
+.dev-row { display: flex; justify-content: flex-end; gap: 8px; margin-top: 16px; }
+.dev-opt { display: flex; justify-content: space-between; align-items: center; gap: 14px; padding: 14px 0; border-top: 1px solid var(--rule); }
+.dev-opt.col { display: grid; }
+.dev-opt span { display: grid; gap: 2px; } .dev-opt b { font-weight: 600; font-size: 14.5px; } .dev-opt small { font-size: 12.5px; color: var(--ink-3); }
+.dev-opt input[type=checkbox] { width: 18px; height: 18px; accent-color: var(--accent); flex: none; }
+.dev-boards { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
+.dev-boards button[aria-pressed="true"] { background: var(--ink); border-color: var(--ink); color: var(--paper); }
+.dev-msg { margin: 12px 0 0; font-size: 13px; color: #0f9d74; }

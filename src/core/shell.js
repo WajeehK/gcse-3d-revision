@@ -1,6 +1,7 @@
 import { TOPICS, SUBJECTS, ACCENT } from '../data/index.js';
 import { visible, mySubjects, courseFor } from './store.js';
 import { auth } from './auth.js';
+import { initDevPanel } from './dev.js';
 
 const ICON = {
   search: '<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><circle cx="9" cy="9" r="5.5"/><path d="M13.2 13.2 17 17"/></svg>',
@@ -41,6 +42,7 @@ export function initShell() {
   const toggle = (open) => { menu.hidden = !open; av.setAttribute('aria-expanded', String(open)); };
   av.addEventListener('click', (e) => { e.stopPropagation(); toggle(menu.hidden); });
   document.addEventListener('click', (e) => { if (!act.contains(e.target)) toggle(false); });
+  initDevPanel();
   menu.querySelector('[data-theme-toggle]').addEventListener('click', (e) => { e.stopPropagation(); const dark = document.documentElement.dataset.theme !== 'dark'; if (dark) document.documentElement.dataset.theme = 'dark'; else delete document.documentElement.dataset.theme; localStorage.setItem('folio:theme', dark ? 'dark' : 'light'); });
   menu.querySelector('[data-logout]').addEventListener('click', async () => { await auth.signOut(); location.href = './'; });
   if (!u.profile?.courses?.length) return;

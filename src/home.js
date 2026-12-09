@@ -4,6 +4,7 @@ import { BOARDS, TOPICS, SUBJECTS } from './data/index.js';
 import { COURSE_OPTIONS, SCIENCES, boardInfo, tierLabels, tierName, courseName, mySubjects, courseFor, visible, hasTier } from './core/store.js';
 import { esc, openSearch } from './core/shell.js';
 import { ART } from './core/art.js';
+import { openDevPrompt } from './core/dev.js';
 
 initPage({ gate: false });
 const app = document.getElementById('app');
@@ -41,9 +42,11 @@ function viewAuth(mode) {
       <button class="btn-primary" type="submit">${up ? 'Create account' : 'Log in'}</button>
       <p class="auth-switch">${up ? 'Already have an account? <a href="#login">Log in</a>' : 'New to Folio? <a href="#signup">Create an account</a>'}</p>
       <p class="auth-fine">Accounts are currently saved on this device only.</p>
+      <button type="button" class="dev-link" data-dev>Dev</button>
     </form></div></section>`;
   const f = app.querySelector('form'), err = f.querySelector('.form-err'), btn = f.querySelector('button');
   f.querySelector('input').focus();
+  app.querySelector('[data-dev]').addEventListener('click', () => openDevPrompt());
   f.addEventListener('submit', async (e) => {
     e.preventDefault();
     const d = Object.fromEntries(new FormData(f));
