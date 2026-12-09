@@ -8,6 +8,8 @@ const ICON = {
   user: '<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><circle cx="10" cy="7" r="3.2"/><path d="M3.8 16.5c.9-3 3.3-4.6 6.2-4.6s5.3 1.6 6.2 4.6"/></svg>',
   questions: '<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="4.5" y="2.5" width="11" height="15" rx="2"/><path d="M7.5 7h5M7.5 10.5h5M7.5 14h3"/></svg>',
 };
+/** Extra phone tabs beyond Home and Questions (search and account live in the header). */
+const TABS_EXTRA = [];
 export const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
 export const urlFor = (t) => t.scene || `topic.html?id=${t.id}`;
 export const initials = (n) => String(n || '?').trim().split(/\s+/).slice(0, 2).map((w) => w[0]).join('').toUpperCase();
@@ -52,11 +54,10 @@ export function initShell() {
   tab.setAttribute('aria-label', 'App');
   tab.innerHTML = `<a href="./" ${onHome && location.hash !== '#settings' ? 'aria-current="page"' : ''}>${ICON.home}<span>Home</span></a>
     <a href="questions.html" ${onQ ? 'aria-current="page"' : ''}>${ICON.questions}<span>Questions</span></a>
-    <button type="button" data-search>${ICON.search}<span>Search</span></button>
-    <a href="./#settings" ${onHome && location.hash === '#settings' ? 'aria-current="page"' : ''}>${ICON.user}<span>Account</span></a>`;
+    ${TABS_EXTRA.map(([href, icon, label]) => `<a href="${href}" ${here === href ? 'aria-current="page"' : ''}>${ICON[icon]}<span>${label}</span></a>`).join('')}`;
+  tab.style.setProperty('--tabs', 2 + TABS_EXTRA.length);
   document.body.appendChild(tab);
   document.body.classList.add('has-tabbar');
-  tab.querySelector('[data-search]').addEventListener('click', openSearch);
   document.addEventListener('keydown', (e) => {
     const typing = /INPUT|TEXTAREA|SELECT/.test(document.activeElement?.tagName);
     if ((e.key === '/' && !typing) || ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k')) { e.preventDefault(); openSearch(); }
